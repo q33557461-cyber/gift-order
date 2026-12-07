@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>명절 선물세트 주문관리</title>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<style>
+:root{
+  --green:#0a7a3d; --green-d:#075c2e; --green-l:#e7f4ec;
+  --ink:#1c2420; --sub:#5d6963; --line:#dfe5e1; --bg:#f4f6f4; --card:#fff;
+  --warn:#b45309; --warn-l:#fef3e2; --red:#b42318; --red-l:#fdecea; --blue:#1d5fa8; --blue-l:#e8f1fb;
+  --new:#fff6cf; --new-b:#e3b93c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:16px;line-height:1.5}
+header{background:var(--green);color:#fff;padding:12px 16px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+.userbar{display:flex;align-items:center;gap:8px;font-size:13px}
+.userbar select{min-height:36px;padding:4px 8px;width:auto;max-width:230px}
+.wrap{max-width:1180px;margin:0 auto}
+
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.board div{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+.board b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.board span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .has b{color:var(--green)}
+.board .late b{color:var(--red)}
+
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+nav button{flex:0 0 auto;border:0;background:transparent;font:inherit;font-weight:600;color:var(--sub);padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--green);color:#fff}
+nav .n{display:inline-block;min-width:20px;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--green-l);color:var(--green-d);font-size:12px;line-height:20px;text-align:center}
+nav button.on .n{background:rgba(255,255,255,.25);color:#fff}
+
+main{padding:14px 12px 60px}
+h2{font-size:18px;margin:0 0 10px;letter-spacing:-.02em}
+h3{font-size:15px;margin:18px 0 8px;color:var(--sub)}
+.hint{font-size:13px;color:var(--sub);margin:4px 0 8px}
+.notice{background:var(--warn-l);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+
+.cols{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:10px 0 4px}
+label em{color:var(--red);font-style:normal}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #c9d2cc;border-radius:9px;padding:9px 10px;min-height:42px}
+input[readonly]{background:#f1f4f2}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{font-size:14px;font-weight:700;color:var(--green-d);margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+.dateparts{display:flex;align-items:center;gap:4px}
+.dateparts input{text-align:center;padding:9px 4px}
+.dateparts .y{flex:1.6}.dateparts .m,.dateparts .d{flex:1}
+.dateparts span{color:var(--sub);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{margin:0;border:1px solid #c9d2cc;border-radius:9px;padding:9px 4px;text-align:center;cursor:pointer;color:var(--ink);font-size:14px;background:#fff}
+.seg input,.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label:has(input:checked){background:var(--green);border-color:var(--green);color:#fff}
+.seg label:has(input:focus-visible),.chip:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{margin:0;border:1px solid #c9d2cc;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:500;background:#fff}
+.chip:has(input:checked){background:var(--green-l);border-color:var(--green);color:var(--green-d);font-weight:700}
+.check{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);font-weight:500}
+.check input{width:18px;height:18px;min-height:0}
+.addr{display:flex;gap:6px;align-items:stretch}
+.addrtext{flex:1;border:1px solid #c9d2cc;border-radius:9px;padding:9px 10px;background:#f1f4f2;font-size:14px;min-height:42px;overflow-wrap:anywhere}
+.addrtext.ph{color:var(--sub)}
+.pickrow{display:grid;grid-template-columns:1fr 70px auto;gap:6px}
+.itemlist{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.itemrow{display:grid;grid-template-columns:44px 1fr 56px 88px 30px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.itemrow:last-child{border-bottom:0}
+.itemrow .nm small{display:block;color:var(--sub)}
+.itemrow input{min-height:36px;padding:4px 6px;text-align:center}
+.itemrow b{text-align:right;font-variant-numeric:tabular-nums}
+.x{border:0;background:transparent;color:var(--red);font-size:18px;cursor:pointer;width:30px;height:30px;border-radius:50%}
+.x:hover{background:var(--red-l)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding:10px 12px;background:var(--green-l);border-radius:10px}
+.total b{font-size:20px;font-variant-numeric:tabular-nums}
+.ffb{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:10px 0 0;position:relative}
+.ffb legend{font-size:14px;font-weight:700;padding:0 6px}
+.ffb .x{position:absolute;right:6px;top:-6px;background:#fff}
+.alloc{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center;font-size:14px;margin-top:6px}
+.alloc input{min-height:36px;padding:4px 6px;text-align:center}
+#remainBox{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f1f4f2}
+#remainBox .bad{color:var(--red);font-weight:700}
+#remainBox .ok{color:var(--green-d)}
+.hide{display:none!important}
+
+.btn{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:#fff;min-height:42px}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #c9d2cc;font-weight:600}
+.btn.ghost:hover{background:#f1f4f2}
+.btn.danger{background:var(--red)}
+.btn.small{padding:6px 10px;min-height:36px;font-size:14px}
+.btn.full{width:100%;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card.late{border-color:#f0b4ae;box-shadow:inset 4px 0 0 var(--red)}
+.card.today{box-shadow:inset 4px 0 0 var(--warn)}
+.card.new{background:var(--new);border-color:var(--new-b)}
+.card.held{background:#f3f3f3}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.no{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.item{font-size:16px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.item i{font-style:normal;color:var(--green)}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eef1ef;color:var(--sub)}
+.tag.m-택배{background:var(--blue-l);color:var(--blue)}
+.tag.m-직접{background:var(--warn-l);color:var(--warn)}
+.tag.m-방문{background:var(--green-l);color:var(--green-d)}
+.tag.st{background:var(--ink);color:#fff}
+.tag.red{background:var(--red-l);color:var(--red)}
+.tag.new{background:#d97706;color:#fff}
+.tag.ok{background:var(--green-l);color:var(--green-d)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+dt{color:var(--sub);white-space:nowrap}
+dd{margin:0;overflow-wrap:anywhere}
+.steps{font-size:12.5px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px}
+.steps div{display:flex;justify-content:space-between;gap:8px}
+details{font-size:12.5px;color:var(--sub)}
+details summary{cursor:pointer}
+details ul{margin:4px 0 0;padding-left:18px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.acts .btn{flex:1}
+.acts select{flex:0 0 118px;min-height:36px;padding:4px 6px;font-size:14px}
+.inline{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin:0;font-weight:500}
+.inline input{min-height:36px;padding:6px 8px}
+.empty{color:var(--sub);background:#fff;border:1px dashed #c9d2cc;border-radius:12px;padding:22px;text-align:center}
+.sub{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.sub h4{margin:0 0 4px;font-size:13px;color:var(--sub)}
+.paybox{background:#f6f8f6;border-radius:10px;padding:10px}
+.payrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.payrow input{min-height:36px;padding:6px 8px}
+
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+th{background:#f1f4f2;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:700;background:var(--green-l)}
+td.remain{font-weight:700;color:var(--red)}
+.tablewrap{overflow-x:auto;border-radius:10px}
+.tablewrap table{min-width:460px}
+.datebar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.datebar button{flex:0 0 auto;border:1px solid #c9d2cc;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.datebar button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tiles button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font:inherit;cursor:pointer;text-align:center}
+.tiles button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tiles b{display:block;font-size:26px;line-height:1.1}
+.tiles span{font-size:13px;color:var(--sub)}
+
+.admingrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.erow{display:grid;gap:6px;align-items:center;margin-top:6px}
+.erow.p{grid-template-columns:44px 1fr 110px 30px}
+.erow.s{grid-template-columns:120px 1fr 30px}
+.erow input{min-height:36px;padding:6px 8px}
+.roles{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.roles label{margin:0;display:flex;align-items:center;gap:3px;font-weight:500;color:var(--ink)}
+.roles input{width:16px;height:16px;min-height:0}
+.list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.list li{background:#eef1ef;border-radius:999px;padding:2px 2px 2px 12px;font-size:14px;display:flex;align-items:center;gap:2px}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1;min-width:0}
+
+.modal{position:fixed;inset:0;background:rgba(20,28,24,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal[hidden]{display:none}
+#zoomModal{z-index:35}
+.sheet.wide{max-width:900px}
+.psheet{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.phead h2{margin:0}
+.pscroll{flex:1;overflow:auto;padding:12px 16px 16px}
+.ptools{display:grid;grid-template-columns:1fr 150px;gap:6px;margin-bottom:8px}
+.pgroup{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.pgroup>span{flex:0 0 34px}
+.pgroup .datebar{flex:1;min-width:0;margin-bottom:4px}
+.stp{display:grid;grid-template-columns:38px 1fr 38px;gap:4px;margin-top:6px}
+.stp button{border:1px solid #c9d2cc;background:#fff;border-radius:9px;font:inherit;font-size:20px;line-height:1;font-weight:700;min-height:38px;cursor:pointer;color:var(--ink)}
+.stp button:hover{background:#f1f4f2}
+.stp input{min-height:38px;padding:4px;text-align:center;font-weight:700}
+.cartbar{border-top:1px solid var(--line);background:#fff;padding:10px 16px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.cartsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cartsum .sumtxt{flex:1;min-width:170px;font-size:14px}
+.cartsum .sumtxt b{font-size:16px;font-variant-numeric:tabular-nums}
+.cartlist{max-height:36vh;overflow:auto;margin-bottom:8px;border:1px solid var(--line);border-radius:10px}
+.cartrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.cartrow:last-child{border-bottom:0}
+.cartrow .nm{flex:1 1 150px;min-width:0}
+.cartrow .nm small{display:block;color:var(--sub)}
+.cartrow .stp{margin:0;flex:0 0 124px;grid-template-columns:34px 1fr 34px}
+.cartrow>b{flex:0 0 88px;text-align:right;font-variant-numeric:tabular-nums}
+.th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eef1ef;border:1px solid var(--line);display:block;flex:0 0 auto}
+.zm{cursor:zoom-in}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs span{position:relative;display:block}
+.thumbs .th{width:76px;height:58px}
+.thumbs b{position:absolute;right:3px;bottom:3px;background:rgba(20,28,24,.8);color:#fff;font-size:12px;border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums}
+.pickprev{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--sub)}
+.pickprev:empty{display:none}
+.pickprev .th{width:96px;height:72px}
+.pickprev strong{display:block;color:var(--ink);font-size:14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+@media (max-width:480px){
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .itemrow{grid-template-columns:44px 1fr 52px 30px}
+  .itemrow b{grid-column:2;grid-row:2;text-align:left}
+  .ptools{grid-template-columns:1fr 124px}
+  .cartrow{display:grid;grid-template-columns:44px 1fr 30px;gap:4px 8px}
+  .cartrow .nm{grid-column:2}
+  .cartrow .x{grid-column:3;grid-row:1}
+  .cartrow .stp{grid-column:2;grid-row:2;width:124px}
+  .cartrow>b{grid-column:2/4;grid-row:2;justify-self:end;align-self:center}
+  .cartsum .sumtxt{flex-basis:100%}
+  .cartsum .btn{flex:1;white-space:nowrap}
+}
+.pcard{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.pcard.in{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.pcard>img,.pcard>.noimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f6f7f6;display:block}
+.pcard>.noimg{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px}
+.pbody{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pname{font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pprice b{font-size:16px;font-variant-numeric:tabular-nums}
+.pprice s{color:var(--sub);font-size:13px}
+.pdesc{margin:0;font-size:12.5px;color:var(--sub);flex:1;overflow-wrap:anywhere}
+.pbody .btn{margin-top:6px}
+.pbody [data-ctl] .btn{min-height:38px}
+#giftLine:empty{display:none}
+.inline input[lang]{flex:1;min-width:0}
+td .tag{margin-left:4px}
+.sheet{background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:94vh;overflow:auto;padding:16px}
+#addrSearch{height:440px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
+.toast.show{opacity:1}
+footer{font-size:12px;color:var(--sub);text-align:center;padding:0 12px 30px}
+
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .board{grid-template-columns:repeat(4,1fr)}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  header,.board,nav,footer,.acts,.datebar,.noprint{display:none!important}
+  body{background:#fff} .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>명절 선물세트 주문관리</h1><p><span id="seasonLbl"></span>화면 시안 · 가상 자료로만 사용 · 실제 고객 정보 입력 금지</p></div>
+  <label class="userbar" style="color:#fff;margin:0">지금 사용자 <select id="meSel" aria-label="지금 사용자"></select></label>
+</div></header>
+<div class="wrap">
+  <div class="board" id="board"></div>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+  <footer>화면 시안입니다. 로그인 대신 위에서 사용자를 고릅니다. 자료는 이 기기의 브라우저 안에만 저장되고 다른 기기와 공유되지 않습니다. 실제 고객 정보는 넣지 마세요.</footer>
+</div>
+
+<div class="modal" id="addrModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addrTitle">
+    <h2 id="addrTitle">주소 입력</h2>
+    <p class="hint" id="addrHelp"></p>
+    <div id="addrSearch"></div>
+    <div id="addrFields">
+      <label for="a_zip">우편번호</label>
+      <input id="a_zip" inputmode="numeric" maxlength="5">
+      <label for="a_addr">도로명 주소</label>
+      <input id="a_addr" lang="ko">
+      <p class="hint" id="a_jibun"></p>
+      <label for="a_detail">상세 주소 (동·호수, 상호)</label>
+      <input id="a_detail" lang="ko" placeholder="예: 101동 1203호">
+    </div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn ghost" type="button" data-act="addrCancel">취소</button>
+      <button class="btn ghost" type="button" data-act="addrSearch" id="addrAgain">다시 검색</button>
+      <button class="btn" type="button" data-act="addrOk" id="addrOk">이 주소로 입력</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="prodModal" hidden>
+  <div class="sheet wide psheet" role="dialog" aria-modal="true" aria-labelledby="prodTitle">
+    <div class="phead"><h2 id="prodTitle">선물세트 고르기</h2><button class="btn ghost small" type="button" data-act="prodClose" id="prodX">닫기</button></div>
+    <div class="pscroll">
+      <div class="ptools">
+        <input id="prodQ" lang="ko" type="search" placeholder="이름·부위로 찾기 (예: 등심, 육포)" aria-label="선물세트 찾기">
+        <select id="prodSort" aria-label="정렬"><option value="">카탈로그 순</option><option value="lo">가격 낮은 순</option><option value="hi">가격 높은 순</option></select>
+      </div>
+      <div class="pgroup"><span>예산</span><div class="datebar" id="prodBudget" role="group" aria-label="예산으로 고르기"></div></div>
+      <div class="pgroup"><span>종류</span><div class="datebar" id="prodCats" role="group" aria-label="종류로 고르기"></div></div>
+      <p class="hint" id="prodInfo"></p>
+      <div class="pgrid" id="prodGrid"></div>
+    </div>
+    <div class="cartbar" id="prodCart"></div>
+  </div>
+</div>
+<div class="modal" id="zoomModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="선물세트 사진">
+    <div id="zoomBody"></div>
+    <button class="btn ghost full" type="button" data-act="zoomClose">닫기</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 기준 정보 ===== */
+const KEY = 'giftOrder.v3';
+const METHODS = ['택배 발송','직접 배송','방문 수령'];
+const PAYS = ['현금','카드','계좌이체','외상','기타'];
+const ROLES = [['admin','취합(관리자)'],['produce','생산'],['pack','포장'],['ship','배송'],['chief','점장']];
+const ST = {collect:'취합 대기', produce:'생산 대기', pack:'포장 대기', ship:'배송·수령 대기', transit:'배송중', done:'완료'};
+const NEXT = {produce:'pack', pack:'ship', transit:'done'};
+const STAGE_ROLE = {produce:'produce', pack:'pack', ship:'ship', transit:'ship'};
+const HOLD_REASONS = ['주소 변경','수량 변경','취소 요청','입금 확인','기타'];
+const blankAddr = () => ({name:'',phone:'',zip:'',addr:'',detail:''});
+
+/* 2026년 추석 카탈로그에서 읽은 선물세트: [카탈로그 기호, 분류, 이름, 판매가, 정상가(없으면 0), 구성, 사진(비우면 기호와 같음)] */
+const CATALOG = [
+  ['7-A','마블·한우 세트','마블 NO.9 특수구이세트',550000,0,'1++등급 · 총 2.2kg 내외 · 등심 450g, 살치살 450g, 안창살 450g, 치마살 450g, 토시살 450g'],
+  ['9-A','마블·한우 세트','치악산한우 세트 1호',215000,240000,'1++등급 · 총 1.3kg · 등심 1.3kg','9'],
+  ['9-B','마블·한우 세트','치악산한우 세트 2호',270000,0,'1++등급 · 총 1.3kg 내외 · 등심 600g, 안심 350g, 채끝 350g','9'],
+  ['9-C','마블·한우 세트','치악산한우 세트 3호',430000,0,'1++등급 · 총 1.8kg 내외 · 등심 600g, 안심 450g, 채끝 450g, 특수부위 (각 450g)','9'],
+  ['11-A','구이 세트','시그니처 구이세트 1호',280000,0,'1++등급 · 총 1.3kg 내외 · 등심 300g, 채끝 250g, 살치살 250g, 토시살 250g, 치마살 250g'],
+  ['11-B','구이 세트','시그니처 구이세트 2호',260000,0,'1++등급 · 총 1.3kg 내외 · 등심 300g, 채끝 250g, 부채살 250g, 업진살 250g, 제비추리 250g'],
+  ['12-A','구이 세트','명품 구이세트 1호',180000,0,'1++등급 · 총 800g 내외 · 등심 300g, 안심 250g, 업진살 250g'],
+  ['12-B','구이 세트','명품 구이세트 2호',160000,0,'1++등급 · 총 800g 내외 · 등심 300g, 부채살 250g, 업진살 250g'],
+  ['13-A','구이 세트','VIP 구이세트 1호',240000,0,'1++등급 · 총 1.1kg 내외 · 등심 300g, 채끝 250g, 안심 250g, 치마살 250g'],
+  ['13-B','구이 세트','VIP 구이세트 2호',230000,0,'1++등급 · 총 1.1kg 내외 · 등심 300g, 채끝 250g, 안심 250g, 업진살 250g'],
+  ['13-C','구이 세트','VIP 구이세트 3호',230000,0,'1++등급 · 총 1.1kg 내외 · 등심 300g, 채끝 250g, 안심 250g, 부채살 250g'],
+  ['14-A','구이 세트','진심 담은 구이세트 1호',230000,0,'1++등급 · 총 1.1kg 내외 · 등심 300g×2, 안심 250g, 채끝 250g'],
+  ['14-B','구이 세트','진심 담은 구이세트 2호',175000,0,'1++등급 · 총 800g 내외 · 등심 300g, 안심 250g, 채끝 250g'],
+  ['14-C','구이 세트','진심 담은 구이세트 3호',175000,0,'1++등급 · 총 850g 내외 · 등심 300g×2, 안심 250g'],
+  ['14-D','구이 세트','진심 담은 구이세트 4호',175000,0,'1++등급 · 총 850g 내외 · 등심 300g×2, 채끝 250g'],
+  ['15-A','정육·혼합','한우·한돈 모둠구이 세트',150000,0,'등심 1++등급 · 총 1.8kg 내외 · 등심 300g×2, 삼겹살 600g, 목살 600g'],
+  ['15-B','정육·혼합','정육 세트',110000,0,'1등급 이상 · 총 1.5kg 내외 · 불고기 500g×2, 국거리 500g'],
+  ['15-C','정육·혼합','정성혼합세트 1호',130000,0,'등심 1++등급 · 정육 1등급 이상 · 총 1.3kg 내외 · 등심 300g, 불고기 500g, 국거리 500g'],
+  ['15-D','정육·혼합','정성혼합세트 2호',165000,185000,'등심 1++등급 · 정육 1등급 이상 · 총 1.6kg 내외 · 등심 300g×2, 불고기 500g×2'],
+  ['16-A','보양','꼬리 세트',60000,0,'꼬리반골 2kg×2'],
+  ['16-B','보양','사골 세트',50000,0,'꼬리반골 2kg×2 (카탈로그 표기 그대로)'],
+  ['16-C','보양','우족 세트',60000,0,'우족 2kg×2'],
+  ['17-A','가공','치악산 한상세트',99000,120000,'1등급 이상 · 불고기 400g, 국거리 400g, 들기름 250ml, 토토미 1kg'],
+  ['17-B','가공','치악산 한우 진국세트',65000,79000,'1등급 이상 · 국거리 400g, 국거리 400g, 사골곰탕 500ml×3입'],
+  ['17-C','가공','육포 선물세트 1호',37000,0,'한우 육포 40g×5입'],
+  ['17-D','가공','육포 선물세트 2호',73000,0,'한우 육포 40g×10입'],
+  ['17-E','가공','사골곰탕',23000,0,'사골곰탕 500ml×5팩'],
+  ['17-F','가공','사골고기곰탕 세트',41000,0,'사골고기곰탕 500ml×5팩'],
+  ['19-A','한돈','한돈 세트 1호',75000,0,'총 2.4kg · 삼겹살 600g×2, 목살 600g×2'],
+  ['19-B','한돈','한돈 세트 2호',55000,0,'총 1.8kg · 삼겹살 600g×2, 목살 600g']
+];
+/* 카탈로그에서 읽은 덧붙임 정보.
+   plu: 매장 바코드 안의 상품코드 5자리 (바코드 = 2 + 상품코드 + 가격 6자리 + 검증 1자리로 보임)
+   sub: "특수부위는 재고 상황에 따라 1+ 등급 또는 다른 부위로 변경될 수 있습니다" 문구가 붙은 세트
+   ask: 카탈로그 표기가 모호하거나 오기로 보여 확인이 필요한 세트
+   parts: 생산 부서가 준비할 부위 [부위, 한 팩 중량(g), 팩 수, 등급 표시]. 완제품(육포·곰탕·들기름·쌀)은 넣지 않는다 */
+const EXTRA = {
+  '7-A': {plu:'31104', sub:true, parts:[['등심',450,1,'NO.9'],['살치살',450,1,'NO.9'],['안창살',450,1,'NO.9'],['치마살',450,1,'NO.9'],['토시살',450,1,'NO.9']]},
+  '9-A': {plu:'36532', parts:[['등심',1300,1]]},
+  '9-B': {plu:'36534', parts:[['등심',600,1],['안심',350,1],['채끝',350,1]]},
+  '9-C': {plu:'37064', sub:true, ask:true, parts:[['등심',600,1],['안심',450,1],['채끝',450,1],['특수부위',450,1]]},
+  '11-A': {plu:'31131', sub:true, parts:[['등심',300,1],['채끝',250,1],['살치살',250,1],['토시살',250,1],['치마살',250,1]]},
+  '11-B': {plu:'33134', sub:true, parts:[['등심',300,1],['채끝',250,1],['부채살',250,1],['업진살',250,1],['제비추리',250,1]]},
+  '12-A': {plu:'35592', sub:true, parts:[['등심',300,1],['안심',250,1],['업진살',250,1]]},
+  '12-B': {plu:'35856', sub:true, parts:[['등심',300,1],['부채살',250,1],['업진살',250,1]]},
+  '13-A': {plu:'33169', sub:true, parts:[['등심',300,1],['채끝',250,1],['안심',250,1],['치마살',250,1]]},
+  '13-B': {plu:'33664', sub:true, parts:[['등심',300,1],['채끝',250,1],['안심',250,1],['업진살',250,1]]},
+  '13-C': {plu:'33730', sub:true, parts:[['등심',300,1],['채끝',250,1],['안심',250,1],['부채살',250,1]]},
+  '14-A': {plu:'33737', parts:[['등심',300,2],['안심',250,1],['채끝',250,1]]},
+  '14-B': {plu:'33794', parts:[['등심',300,1],['안심',250,1],['채끝',250,1]]},
+  '14-C': {plu:'34835', parts:[['등심',300,2],['안심',250,1]]},
+  '14-D': {plu:'35511', parts:[['등심',300,2],['채끝',250,1]]},
+  '15-A': {plu:'35950', parts:[['등심',300,2],['삼겹살',600,1],['목살',600,1]]},
+  '15-B': {plu:'35968', parts:[['불고기',500,2],['국거리',500,1]]},
+  '15-C': {plu:'35985', parts:[['등심',300,1],['불고기',500,1],['국거리',500,1]]},
+  '15-D': {plu:'36052', parts:[['등심',300,2],['불고기',500,2]]},
+  '16-A': {plu:'50894', parts:[['꼬리반골',2000,2]]},
+  '16-B': {plu:'44419', ask:true, parts:[['꼬리반골',2000,2]]},
+  '16-C': {plu:'74847', parts:[['우족',2000,2]]},
+  '17-A': {plu:'35515', parts:[['불고기',400,1],['국거리',400,1]]},
+  '17-B': {plu:'35613', ask:true, parts:[['국거리',400,2]]},
+  '19-A': {plu:'31694', parts:[['삼겹살',600,2],['목살',600,2]]},
+  '19-B': {plu:'32558', parts:[['삼겹살',600,2],['목살',600,1]]}
+};
+const catalogProducts = () => CATALOG.map(([code,cat,name,price,list,desc,img]) => ({id:'c'+code.replace('-',''), code, cat, name, price, list:list||0, desc, img:`img/${img||code}.jpg`, rep:!!img, ...(EXTRA[code]||{})}));
+/* 2026년 추석 카탈로그 20쪽: 축산 선물세트 구매 시 100만원당 5만원 상품권, 최대 100만원 */
+// 상품권: 모든 선물세트에 같은 기준 (100만원당 5만원, 김상무님 2026-12-07 최종)
+const defaultGift = () => ({on:true, per:1000000, amount:50000, max:1000000});
+
+function freshDB(){ return { seq:0, me:'s1',
+  products:catalogProducts(),
+  staff:[{id:'s1',name:'취합 예시',roles:['admin']},{id:'s2',name:'접수 예시',roles:[]},{id:'s3',name:'생산 예시',roles:['produce']},{id:'s4',name:'포장 예시',roles:['pack']},{id:'s5',name:'배송 예시',roles:['ship']},{id:'s6',name:'점장 예시',roles:['chief']}],
+  orderMemos:['선물 포장','보자기 포장','쇼핑백 동봉','인사말 카드 동봉','가격표 빼기','영수증 따로 전달'],
+  shipMemos:['문 앞에 놓아 주세요','경비실에 맡겨 주세요','배송 전 연락 주세요','부재 시 연락 주세요','직접 받겠습니다'],
+  season:{name:'',from:'',to:''}, gift:defaultGift(),
+  orders:[] } }
+
+/* ===== 저장소 (실제 앱에서는 서버로 바뀌는 자리) ===== */
+const store = {
+  ok:true,
+  load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null }catch(e){ return null } },
+  save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)) }catch(e){ if(this.ok){ this.ok=false; setTimeout(()=>toast('이 화면에서는 저장이 되지 않습니다. 창을 닫으면 자료가 사라집니다.'),2400) } } }
+};
+function upgrade(d){   // 먼저 저장된 자료에 나중에 생긴 항목을 채운다
+  const cat = Object.fromEntries(catalogProducts().map(p=>[p.id,p]));
+  d.products.forEach(p=>{ const c=cat[p.id]; if(c) for(const k of ['plu','sub','ask','parts']) if(p[k]===undefined && c[k]!==undefined) p[k]=c[k] });
+  d.season = d.season || {name:'',from:'',to:''};
+  d.gift = d.gift || defaultGift();
+  delete d.gift.cats; d.products.forEach(p=>{ delete p.noGift });   // 종류·세트별 제외는 쓰지 않는다 (전 품목 같은 기준)
+  return d;
+}
+function loadDB(){
+  const d = store.load(); if(d) return upgrade(d);
+  let old = null; try{ old = JSON.parse(localStorage.getItem('giftOrder.v2')) }catch(e){}   // 이전 시안의 주문·직원·메모는 이어 쓰고, 선물세트 목록만 카탈로그로 바꾼다
+  return upgrade(old && Array.isArray(old.orders) ? {...old, products:catalogProducts()} : freshDB());
+}
+let db = loadDB();
+const save = () => store.save(db);
+
+const newDraftFF = () => ({method:'택배 발송', y:'', m:'', d:'', time:'', same:false, r:blankAddr(), shipMemo:'', shipMemoText:'', alloc:{}});
+const newDraft = () => ({id:null, customer:blankAddr(), items:[], pay:'현금', tags:[], memo:'', ff:[newDraftFF()]});
+const ui = { tab:'intake', draft:newDraft(), pdate:'', sfilter:'', q:'', picked:new Set(), pcat:'', pbud:'', psort:'', pq:'', pcart:false };
+
+/* ===== 도우미 ===== */
+const $ = (s,el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const uid = () => 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayISO = () => isoOf(new Date());
+const nowText = () => { const d=new Date(); return `${todayISO()} ${pad(d.getHours())}:${pad(d.getMinutes())}` };
+const won = n => Number(n||0).toLocaleString('ko-KR')+'원';
+const WEEK = ['일','월','화','수','목','금','토'];
+function dayShort(iso){ const [y,m,d]=iso.split('-').map(Number); return `${m}/${d}(${WEEK[new Date(y,m-1,d).getDay()]})` }
+function fmtPhone(v){
+  const d = v.replace(/\D/g,'').slice(0,11);
+  if(d.startsWith('02')){
+    if(d.length<=2) return d;
+    if(d.length<=5) return d.slice(0,2)+'-'+d.slice(2);
+    if(d.length<=9) return d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5);
+    return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10);
+  }
+  if(d.length<=3) return d;
+  if(d.length<=7) return d.slice(0,3)+'-'+d.slice(3);
+  if(d.length<=10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+  return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+}
+const fmtTime = v => { const d=v.replace(/\D/g,'').slice(0,4); return d.length<=2 ? d : d.slice(0,2)+':'+d.slice(2) };
+const validTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+const hasPhone = s => /\d{2,3}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(s);
+const fmtAddr = a => a.addr ? `(${a.zip}) ${a.addr}${a.detail?' '+a.detail:''}` : '';
+const maskName = s => s.length<=1 ? s : s.length===2 ? s[0]+'*' : s[0]+'*'.repeat(s.length-2)+s.slice(-1);
+const maskPhone = s => s.replace(/-(\d{3,4})-/, (m,x)=>'-'+'*'.repeat(x.length)+'-');
+const maskAddr = a => a.addr ? a.addr.split(' ').slice(0,2).join(' ')+' ···' : '';
+const getPath = (o,p) => p.split('.').reduce((x,k)=>x[k],o);
+function setPath(o,p,v){ const ks=p.split('.'), last=ks.pop(); ks.reduce((x,k)=>x[k],o)[last]=v }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600) }
+
+const me = () => db.staff.find(s=>s.id===db.me) || db.staff[0];
+const isAdmin = () => me().roles.includes('admin');
+const can = r => isAdmin() || me().roles.includes(r);
+const paid = o => o.payments.reduce((s,p)=>s+p.amount,0);
+const listTotal = o => o.items.reduce((s,i)=>s+i.price*i.qty,0);
+const payState = o => { const p=paid(o); return p>=o.total ? '입금완료' : p>0 ? '부분입금' : '미입금' };
+const canApprove = o => payState(o)==='입금완료' || (o.pay==='외상' && o.creditOk);
+const orderDue = o => o.ff.map(f=>f.due).sort()[0];
+const closed = o => o.stage==='open' && o.ff.every(f=>f.status==='done');
+const ffAll = () => db.orders.filter(o=>o.stage==='open').flatMap(o=>o.ff.map(f=>({o,f})));
+const ffOf = st => ffAll().filter(x=>x.f.status===st);
+const byDue = (a,b) => a.f.due.localeCompare(b.f.due) || (a.f.time||'').localeCompare(b.f.time||'') || a.f.no.localeCompare(b.f.no);
+const prodOf = pid => db.products.find(p=>p.id===pid);
+const pic = pid => { const p=prodOf(pid); return p&&p.img ? `<img class="th zm" src="${esc(p.img)}" alt="" data-zoom="${esc(pid)}">` : '<span class="th" aria-hidden="true"></span>' };
+const thumbs = items => items.some(i=>prodOf(i.pid)?.img) ? `<div class="thumbs">${items.map(i=>`<span title="${esc(i.name)} × ${i.qty}">${pic(i.pid)}<b>×${i.qty}</b></span>`).join('')}</div>` : '';
+const priceHtml = p => `${p.list?`<s>${won(p.list)}</s> `:''}<b>${won(p.price)}</b>`;
+const SUB_NOTE = '특수부위는 재고 상황에 따라 1+ 등급 또는 다른 부위로 바뀔 수 있습니다.';
+const hasSub = items => items.some(i=>prodOf(i.pid)?.sub);
+const fmtG = g => g>=1000 ? (g/1000).toLocaleString('ko-KR',{maximumFractionDigits:2})+'kg' : g+'g';
+const fmtKg = g => (g/1000).toLocaleString('ko-KR',{maximumFractionDigits:2})+'kg';
+/* 상품권 증정: 모든 선물세트에 같은 기준. 주문 1건의 상품대금(관리자 조정 뒤 금액)으로 계산한다 */
+const giftBase = items => items.reduce((s,i)=>s+i.price*(+i.qty||0),0);
+const orderGiftBase = o => o.total;
+const orderGift = o => giftCalc(orderGiftBase(o));
+const man = n => n && n%10000===0 ? (n/10000).toLocaleString('ko-KR')+'만원' : won(n);
+function giftCalc(base){ const g=db.gift; if(!g.on||!g.per||!g.amount) return 0; const a=Math.floor(base/g.per)*g.amount; return g.max ? Math.min(a,g.max) : a }
+function giftLine(items){
+  const g=db.gift; if(!g.on||!g.per||!g.amount) return '';
+  const base=giftBase(items), a=giftCalc(base);
+  return a ? `상품권 증정 대상: <b>${man(a)}</b> (${man(g.per)}당 ${man(g.amount)})`
+           : `상품권 행사: ${man(g.per)}당 ${man(g.amount)}${base && base<g.per?` · ${won(g.per-base)} 더 담으면 대상`:''}`;
+}
+const inSeason = due => { const s=db.season; return !((s.from&&due<s.from)||(s.to&&due>s.to)) };
+const seasonText = () => { const s=db.season; return s.from||s.to ? `${s.name?s.name+' ':''}행사 기간 ${s.from||'…'} ~ ${s.to||'…'}` : '' };
+const itemsText = items => items.map(i=>`${esc(i.name)} <i>× ${i.qty}</i>`).join(', ');
+function find(fid){ for(const o of db.orders){ const f=o.ff.find(x=>x.id===fid); if(f) return {o,f} } return null }
+function logTo(o,text){ o.log.push({at:nowText(), who:me().name, text}) }
+
+/* ===== 화면 틀 ===== */
+const TABS = [
+  {id:'intake',  label:'주문 접수', ok:()=>true},
+  {id:'collect', label:'취합(관리자)', ok:()=>isAdmin(), n:()=>db.orders.filter(o=>o.stage==='collect').length},
+  {id:'produce', label:'생산', ok:()=>can('produce'), n:()=>ffOf('produce').length},
+  {id:'pack',    label:'포장', ok:()=>can('pack'), n:()=>ffOf('pack').length},
+  {id:'ship',    label:'배송·수령', ok:()=>can('ship'), n:()=>ffOf('ship').length+ffOf('transit').length},
+  {id:'status',  label:'현황', ok:()=>can('chief')},
+  {id:'admin',   label:'관리자 설정', ok:()=>isAdmin()}
+];
+function render(){
+  if(!TABS.find(t=>t.id===ui.tab).ok()) ui.tab='intake';
+  $('#meSel').innerHTML = db.staff.map(s=>`<option value="${s.id}" ${s.id===me().id?'selected':''}>${esc(s.name)} — ${s.roles.map(r=>ROLES.find(x=>x[0]===r)[1]).join('·')||'접수'}</option>`).join('');
+  $('#seasonLbl').textContent = db.season.name ? db.season.name+' · ' : '';
+  const t = todayISO();
+  const cells = [
+    ['접수로 되돌아옴', db.orders.filter(o=>o.stage==='returned').length, false],
+    ['취합 대기', db.orders.filter(o=>o.stage==='collect').length, db.orders.some(o=>o.stage==='collect'&&orderDue(o)<t)],
+    ...['produce','pack','ship','transit','done'].map(st=>[st==='ship'?'배송·수령':ST[st], ffOf(st).length, st!=='done'&&ffOf(st).some(x=>x.f.due<t)])
+  ];
+  $('#board').innerHTML = cells.map(c=>`<div class="${c[1]?'has':''} ${c[2]?'late':''}"><b>${c[1]}</b><span>${c[0]}</span></div>`).join('');
+  $('#nav').innerHTML = TABS.filter(x=>x.ok()).map(x=>`<button data-act="tab" data-tab="${x.id}" class="${ui.tab===x.id?'on':''}">${x.label}${x.n?`<span class="n">${x.n()}</span>`:''}</button>`).join('');
+  $('#main').innerHTML = ({intake:viewIntake, collect:viewCollect, produce:viewProduce, pack:viewPack, ship:viewShip, status:viewStatus, admin:viewAdmin})[ui.tab]();
+}
+
+/* ===== 주문 접수 ===== */
+const draftTotal = () => ui.draft.items.reduce((s,i)=>s+i.price*(+i.qty||0),0);
+function remainHtml(){
+  return ui.draft.items.map(it=>{ const a=ui.draft.ff.reduce((s,f)=>s+(+f.alloc[it.pid]||0),0), q=+it.qty||0, r=q-a;
+    return `<div class="${r?'bad':'ok'}">${esc(it.name)}: 주문 ${q} · 나눈 수량 ${a} · ${r===0?'맞음':r>0?r+'개 남음':(-r)+'개 초과'}</div>` }).join('') || '상품을 먼저 담아 주세요.';
+}
+function refreshCalc(){
+  ui.draft.items.forEach((it,i)=>{ const el=$('#sub'+i); if(el) el.textContent=won(it.price*(+it.qty||0)) });
+  const t=$('#totalAmt'); if(t) t.textContent=won(draftTotal());
+  const gl=$('#giftLine'); if(gl) gl.innerHTML=giftLine(ui.draft.items);
+  const rb=$('#remainBox'); if(rb) rb.innerHTML=remainHtml();
+}
+function addrBox(path,a,label,req){
+  return `<label>${label}${req?' <em>*</em>':''}</label>
+    <div class="addr"><div class="addrtext ${a.addr?'':'ph'}">${a.addr?esc(fmtAddr(a)):'주소 찾기를 눌러 입력하세요'}</div>
+    <button type="button" class="btn ghost small" data-act="addr" data-path="${path}">${a.addr?'주소 바꾸기':'주소 찾기'}</button></div>`;
+}
+function ffBlock(f,j,multi,items){
+  const visit = f.method==='방문 수령', P=`ff.${j}`;
+  return `<fieldset class="ffb"><legend>받는 곳${multi?' '+(j+1):''}</legend>
+    ${multi?`<button type="button" class="x" data-act="rmFF" data-i="${j}" aria-label="받는 곳 ${j+1} 삭제">×</button>`:''}
+    <label>수령 방식 <em>*</em></label>
+    <div class="seg" role="radiogroup" aria-label="수령 방식">${METHODS.map(m=>`<label><input type="radio" name="method${j}" value="${m}" data-f="${P}.method" data-re ${f.method===m?'checked':''}>${m}</label>`).join('')}</div>
+    <label>희망 ${visit?'수령':'배송'}일 <em>*</em></label>
+    <div class="dateparts">
+      <input class="y" inputmode="numeric" maxlength="4" placeholder="연도" aria-label="연도 4자리" data-f="${P}.y" data-fmt="y" value="${esc(f.y)}"><span>년</span>
+      <input class="m" inputmode="numeric" maxlength="2" placeholder="월" aria-label="월" data-f="${P}.m" data-fmt="m" value="${esc(f.m)}"><span>월</span>
+      <input class="d" inputmode="numeric" maxlength="2" placeholder="일" aria-label="일" data-f="${P}.d" data-fmt="d" value="${esc(f.d)}"><span>일</span>
+    </div>${seasonText()?`<p class="hint">${esc(seasonText())}</p>`:''}
+    ${f.method!=='택배 발송'?`<label>${visit?'방문 예정 시간':'희망 시간'} (24시간제) <em>*</em></label>
+      <input inputmode="numeric" aria-label="시간 (24시간제)" maxlength="5" placeholder="14:30" data-f="${P}.time" data-fmt="time" value="${esc(f.time)}">`:''}
+    ${visit?'<p class="hint">방문 수령은 주문자가 매장에서 직접 받아 갑니다.</p>':`
+      <label class="check" style="margin-top:12px"><input type="checkbox" data-f="${P}.same" data-re ${f.same?'checked':''}> 받는 분이 주문자와 같음</label>
+      ${f.same?'<p class="hint">주문자의 이름·연락처·주소로 보냅니다.</p>':`
+        <label>받는 분 <em>*</em></label><input lang="ko" aria-label="받는 분" data-f="${P}.r.name" value="${esc(f.r.name)}">
+        <label>받는 분 연락처</label><input inputmode="numeric" aria-label="받는 분 연락처" placeholder="010-0000-0000" data-f="${P}.r.phone" data-fmt="phone" value="${esc(f.r.phone)}">
+        ${addrBox(P+'.r', f.r, '배송 주소', true)}`}
+      <label>배송 메모</label>
+      <select aria-label="배송 메모" data-f="${P}.shipMemo" data-re><option value="">선택 안 함</option>${db.shipMemos.map(m=>`<option ${f.shipMemo===m?'selected':''}>${esc(m)}</option>`).join('')}<option ${f.shipMemo==='직접 입력'?'selected':''}>직접 입력</option></select>
+      ${f.shipMemo==='직접 입력'?`<input lang="ko" style="margin-top:6px" placeholder="배송 메모를 입력하세요" data-f="${P}.shipMemoText" value="${esc(f.shipMemoText)}">`:''}`}
+    ${multi?`<label>이곳으로 보낼 상품</label>${items.map(it=>`<div class="alloc"><span>${esc(it.name)}</span><input inputmode="numeric" aria-label="${esc(it.name)} 수량" data-f="${P}.alloc.${it.pid}" data-fmt="num" data-calc value="${esc(f.alloc[it.pid]??'')}" placeholder="0"></div>`).join('')||'<p class="hint">상품을 먼저 담아 주세요.</p>'}`:''}
+  </fieldset>`;
+}
+function miniOrder(o, acts=''){
+  const st = o.stage==='returned'?'접수로 되돌아옴':o.stage==='collect'?'취합 대기':closed(o)?'완료':`진행 중 (완료 ${o.ff.filter(f=>f.status==='done').length}/${o.ff.length})`;
+  return `<article class="card"><div class="top"><div><div class="no">${esc(o.no)} · ${esc(o.createdAt)}</div><div class="item">${itemsText(o.items)}</div></div>
+    <div class="tags"><span class="tag st">${st}</span><span class="tag ${payState(o)==='입금완료'?'ok':'red'}">${payState(o)}</span></div></div>
+    <dl><dt>주문자</dt><dd>${esc(o.customer.name)} · ${esc(o.customer.phone)}</dd><dt>상품대금</dt><dd>${won(o.total)}${o.adjust?' (관리자 조정)':''} · ${esc(o.pay)}</dd>
+    ${o.ff.map(f=>`<dt>${esc(f.no.split('-').pop())}번 곳</dt><dd>${esc(f.method)} · ${esc(f.due)} · ${o.stage==='open'?ST[f.status]:'대기'}${f.hold?' · 보류':''}</dd>`).join('')}
+    ${o.returnNote?`<dt>되돌린 사유</dt><dd>${esc(o.returnNote)}</dd>`:''}</dl>${acts}</article>`;
+}
+function viewIntake(){
+  const d = ui.draft, multi = d.ff.length>1, u = me();
+  const returned = db.orders.filter(o=>o.stage==='returned');
+  const mine = db.orders.filter(o=>o.stage!=='returned' && o.receiverId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.no.localeCompare(a.no)).slice(0,6);
+  return `<div class="cols">
+  <section class="panel">
+    <h2>${d.id?'되돌아온 주문 고치기':'새 주문 접수'}</h2>
+    <p class="hint">접수자: <b>${esc(u.name)}</b> (자동 기록)</p>
+    <form id="orderForm" lang="ko" autocomplete="off" novalidate>
+      <div class="step">1. 주문자</div>
+      <label>주문자 / 거래처 <em>*</em></label><input lang="ko" aria-label="주문자 또는 거래처" data-f="customer.name" value="${esc(d.customer.name)}">
+      <label>주문자 연락처 <em>*</em></label><input inputmode="numeric" aria-label="주문자 연락처" placeholder="010-0000-0000" data-f="customer.phone" data-fmt="phone" value="${esc(d.customer.phone)}">
+      ${addrBox('customer', d.customer, '주문자 주소', false)}
+
+      <div class="step">2. 선물세트 담기</div>
+      <button type="button" class="btn ghost full" data-act="prodOpen" style="margin:6px 0 0">사진 보며 고르기</button>
+      <p class="hint" style="margin:10px 0 4px">또는 이름으로 바로 담기</p>
+      <div class="pickrow">
+        <select id="pickPid" aria-label="선물세트"><option value="">선물세트 선택</option>${[...new Set(db.products.map(p=>p.cat||'기타'))].map(c=>`<optgroup label="${esc(c)}">${db.products.filter(p=>(p.cat||'기타')===c).map(p=>`<option value="${p.id}">${esc(p.name)} · ${won(p.price)}</option>`).join('')}</optgroup>`).join('')}</select>
+        <input id="pickQty" inputmode="numeric" value="1" aria-label="수량" style="text-align:center">
+        <button type="button" class="btn small" data-act="addItem">담기</button>
+      </div>
+      <div class="pickprev" id="pickPrev"></div>
+      ${d.items.length?`<div class="itemlist">${d.items.map((it,i)=>`<div class="itemrow">${pic(it.pid)}<div class="nm">${esc(it.name)}<small>${won(it.price)}${prodOf(it.pid)?.sub?' · ※ 부위 변경 가능':''}</small></div>
+        <input inputmode="numeric" aria-label="${esc(it.name)} 수량" data-f="items.${i}.qty" data-fmt="num" data-calc value="${esc(it.qty)}"><b id="sub${i}">${won(it.price*(+it.qty||0))}</b>
+        <button type="button" class="x" data-act="rmItem" data-i="${i}" aria-label="${esc(it.name)} 빼기">×</button></div>`).join('')}</div>`:'<p class="hint">선물세트와 수량을 골라 담으면 상품대금이 자동으로 계산됩니다.</p>'}
+      <div class="total"><span>상품대금 (자동 계산)</span><b id="totalAmt">${won(draftTotal())}</b></div>
+      <p class="hint" id="giftLine">${giftLine(d.items)}</p>
+      ${hasSub(d.items)?`<p class="hint">※ 표시 세트의 ${SUB_NOTE} 주문자에게 미리 알려 주세요.</p>`:''}
+
+      <div class="step">3. 결제 방법</div>
+      <select data-f="pay" aria-label="결제 방법">${PAYS.map(p=>`<option ${d.pay===p?'selected':''}>${p}</option>`).join('')}</select>
+
+      <div class="step">4. 받는 곳</div>
+      ${d.ff.map((f,j)=>ffBlock(f,j,multi,d.items)).join('')}
+      ${multi?`<div id="remainBox">${remainHtml()}</div>`:''}
+      <button type="button" class="btn ghost small" data-act="addFF" style="margin-top:10px">+ 받는 곳 추가 (나눠 보내기)</button>
+
+      <div class="step">5. 작업 메모</div>
+      <div class="chips">${db.orderMemos.map(m=>`<label class="chip"><input type="checkbox" data-tag="${esc(m)}" ${d.tags.includes(m)?'checked':''}>${esc(m)}</label>`).join('')}</div>
+      <input lang="ko" style="margin-top:8px" placeholder="그 밖의 메모 (직접 입력)" aria-label="그 밖의 메모" data-f="memo" value="${esc(d.memo)}">
+
+      <button class="btn full" type="submit">${d.id?'고쳐서 취합으로 다시 보내기':'주문 접수 → 취합 대기로 보내기'}</button>
+      ${d.id?'<button class="btn ghost full" type="button" data-act="cancelEdit" style="margin-top:8px">고치기 취소</button>':''}
+    </form>
+  </section>
+  <section>
+    ${returned.length?`<h2>되돌아온 주문 ${returned.length}건</h2><p class="hint">취합에서 되돌려 보낸 주문입니다. 고쳐서 다시 보냅니다.</p>
+      <div class="cards">${returned.map(o=>miniOrder(o,`<div class="acts"><button class="btn small" data-act="edit" data-id="${o.id}">내용 고치기</button></div>`)).join('')}</div><div style="height:18px"></div>`:''}
+    <h2>내가 접수한 주문</h2>
+    ${mine.length?`<div class="cards">${mine.map(o=>miniOrder(o)).join('')}</div>`:'<div class="empty">아직 접수한 주문이 없습니다.</div>'}
+  </section></div>`;
+}
+function failF(path,msg){ toast(msg); const el=$(`[data-f="${path}"]`)||$(`[data-path="${path}"]`); el&&el.focus(); return false }
+function submitDraft(){
+  const d = ui.draft, c = d.customer;
+  if(!c.name.trim()) return failF('customer.name','주문자/거래처를 입력해 주세요.');
+  if(c.phone.replace(/\D/g,'').length<9) return failF('customer.phone','주문자 연락처를 확인해 주세요.');
+  if(!d.items.length){ toast('선물세트를 담아 주세요.'); $('#pickPid').focus(); return }
+  for(let i=0;i<d.items.length;i++) if(!(+d.items[i].qty>0)) return failF(`items.${i}.qty`,'수량을 확인해 주세요.');
+  const items = d.items.map(it=>({pid:it.pid,name:it.name,price:it.price,qty:+it.qty}));
+  const multi = d.ff.length>1, ffs = [];
+  for(let j=0;j<d.ff.length;j++){
+    const f = d.ff[j], P=`ff.${j}`, where = multi?`받는 곳 ${j+1}: `:'';
+    const y=+f.y, m=+f.m, dd=+f.d, dt=new Date(y,m-1,dd);
+    if(f.y.length!==4||!m||!dd||dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==dd) return failF(f.y.length!==4?P+'.y':(!m||m>12)?P+'.m':P+'.d', where+'희망일을 확인해 주세요.');
+    if(f.method!=='택배 발송' && !validTime(f.time)) return failF(P+'.time', where+'시간을 24시간제로 입력해 주세요. 예: 14:30');
+    let r = blankAddr(), shipMemo='';
+    if(f.method!=='방문 수령'){
+      if(f.same){ if(!c.addr) return failF('customer', where+'주문자 주소를 입력해 주세요. (받는 분이 주문자와 같음)'); r = {...c} }
+      else{
+        if(!f.r.name.trim()) return failF(P+'.r.name', where+'받는 분을 입력해 주세요.');
+        if(!f.r.addr) return failF(P+'.r', where+'배송 주소를 입력해 주세요.');
+        r = {...f.r};
+      }
+      shipMemo = f.shipMemo==='직접 입력' ? f.shipMemoText.trim() : f.shipMemo;
+      if(hasPhone(shipMemo)) return failF(P+'.shipMemoText', '메모에는 전화번호를 적지 않습니다. 연락처 칸에 입력해 주세요.');
+    }
+    const fi = multi ? items.map(i=>({pid:i.pid,name:i.name,qty:+f.alloc[i.pid]||0})).filter(x=>x.qty>0) : items.map(i=>({pid:i.pid,name:i.name,qty:i.qty}));
+    if(!fi.length) return failF(P+'.alloc.'+items[0].pid, where+'보낼 상품 수량을 입력해 주세요.');
+    ffs.push({method:f.method, due:`${y}-${pad(m)}-${pad(dd)}`, time:f.method==='택배 발송'?'':f.time, r, shipMemo, items:fi});
+  }
+  if(multi) for(const it of items){ const a=ffs.reduce((s,f)=>s+(f.items.find(x=>x.pid===it.pid)?.qty||0),0);
+    if(a!==it.qty){ toast(`${it.name}: 받는 곳별 수량의 합(${a})이 주문 수량(${it.qty})과 다릅니다.`); $('#remainBox')?.scrollIntoView({block:'center'}); return } }
+  const off = [...new Set(ffs.filter(f=>!inSeason(f.due)).map(f=>f.due))];
+  if(off.length && !confirm(`희망일 ${off.join(', ')}이(가) ${seasonText()} 밖입니다. 그대로 접수할까요?`)) return;
+  if(hasPhone(d.memo)) return failF('memo','메모에는 전화번호를 적지 않습니다. 연락처 칸에 입력해 주세요.');
+  const data = {customer:{...c,name:c.name.trim()}, items, pay:d.pay, tags:[...d.tags], memo:d.memo.trim(), ffs, draft:JSON.parse(JSON.stringify(d))};
+  if(d.id){
+    const o = db.orders.find(x=>x.id===d.id);
+    applyOrder(o, data); o.stage='collect'; o.returnNote=''; logTo(o,'고쳐서 다시 접수 → 취합 대기');
+    toast(`${o.no} 주문을 고쳐서 취합 대기로 보냈습니다.`);
+  }else{
+    const o = createOrder(data, me()); logTo(o,'주문 접수 → 취합 대기');
+    toast(`${o.no} 주문을 접수했습니다. 취합 대기로 넘어갔습니다.`);
+  }
+  ui.draft = newDraft(); save(); render(); window.scrollTo({top:0});
+}
+function applyOrder(o, data){
+  o.customer=data.customer; o.items=data.items; o.total=data.items.reduce((s,i)=>s+i.price*i.qty,0); o.adjust=null;
+  o.pay=data.pay; o.tags=data.tags; o.memo=data.memo; o.draft=data.draft;
+  o.ff = data.ffs.map((f,i)=>({id:uid()+i, no:`${o.no}-${i+1}`, ...f, status:'collect', hold:null, isNew:false, invoice:'', steps:{}}));
+}
+function createOrder(data, who){
+  db.seq++;
+  const o = {id:uid(), no:`${todayISO().slice(2).replace(/-/g,'')}-${String(db.seq).padStart(3,'0')}`, createdAt:nowText(), receiverId:who.id, receiverName:who.name,
+    payments:[], creditOk:false, stage:'collect', returnNote:'', log:[]};
+  applyOrder(o, data); db.orders.push(o); return o;
+}
+
+/* ===== 받는 곳 카드 (역할에 따라 보이는 정보가 다름) ===== */
+function piiOf(o,f,ctx){
+  if(ctx==='work') return 'none';
+  const u = me();
+  if(u.roles.includes('admin')) return 'full';
+  if(ctx==='ship') return ['ship','transit'].includes(f.status) ? 'recv' : 'none';
+  if(u.roles.includes('chief')) return 'mask';
+  return 'none';
+}
+function ffCard(o,f,ctx,acts=''){
+  const t = todayISO(), live = f.status!=='done';
+  const late = live && f.due<t, today = live && f.due===t;
+  const pii = piiOf(o,f,ctx), visit = f.method==='방문 수령';
+  const mcls = f.method==='택배 발송'?'m-택배':f.method==='직접 배송'?'m-직접':'m-방문';
+  const isNew = ctx==='work' && f.status==='produce' && f.isNew;
+  const jumped = isNew && ffOf('produce').some(x=>!x.f.isNew && !x.f.hold && x.f.due>f.due);
+  let who = '';
+  if(pii==='full') who = `<dt>주문자</dt><dd>${esc(o.customer.name)} · ${esc(o.customer.phone)}</dd>`+(visit?'':`<dt>받는 분</dt><dd>${esc(f.r.name)}${f.r.phone?' · '+esc(f.r.phone):''}</dd><dt>배송 주소</dt><dd>${esc(fmtAddr(f.r))}</dd>`);
+  else if(pii==='recv') who = visit ? `<dt>찾아갈 분</dt><dd>${esc(o.customer.name)} · 연락처 뒤 ${esc(o.customer.phone.slice(-4))}</dd>` : `<dt>받는 분</dt><dd>${esc(f.r.name)}${f.r.phone?' · '+esc(f.r.phone):''}</dd><dt>배송 주소</dt><dd>${esc(fmtAddr(f.r))}</dd>`;
+  else if(pii==='mask') who = `<dt>주문자</dt><dd>${esc(maskName(o.customer.name))} · ${esc(maskPhone(o.customer.phone))}</dd>`+(visit?'':`<dt>받는 곳</dt><dd>${esc(maskName(f.r.name))} · ${esc(maskAddr(f.r))}</dd>`);
+  const stepRows = [['취합 승인',o.approved],['생산 완료',f.steps.produce],['포장 완료',f.steps.pack],[visit?'수령 완료':'배송 시작',f.steps.ship],['배송 완료',f.steps.transit]].filter(r=>r[1]);
+  return `<article class="card ${isNew?'new':''} ${f.hold?'held':''} ${late?'late':today?'today':''}">
+    <div class="top"><div><div class="no">${esc(f.no)}</div><div class="item">${itemsText(f.items)}</div></div>
+      <div class="tags">
+        ${isNew?`<span class="tag new">NEW</span>${jumped?'<span class="tag new">앞 순서로 들어옴</span>':''}`:''}
+        ${ctx==='all'?`<span class="tag st">${ST[f.status]}</span>`:''}
+        <span class="tag ${mcls}">${esc(f.method)}</span>
+        ${f.hold?'<span class="tag red">보류</span>':''}${late?'<span class="tag red">배송일 지남</span>':today?'<span class="tag red">오늘</span>':''}
+      </div></div>
+    ${thumbs(f.items)}
+    <dl>
+      <dt>${visit?'수령일':'배송일'}</dt><dd><b>${esc(f.due)} (${WEEK[new Date(f.due+'T00:00').getDay()]})</b>${f.time?` · ${esc(f.time)}`:''}</dd>
+      ${who}
+      ${(pii==='full'||pii==='recv')&&f.shipMemo?`<dt>배송 메모</dt><dd>${esc(f.shipMemo)}</dd>`:''}
+      ${o.tags.length||o.memo?`<dt>작업 메모</dt><dd>${o.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')} ${esc(o.memo)}</dd>`:''}
+      ${f.subNote&&!(ctx==='work'&&f.status==='produce')?`<dt>부위 변경</dt><dd><span class="tag red">변경</span> ${esc(f.subNote)}</dd>`:''}
+      ${f.invoice?`<dt>운송장</dt><dd>${esc(f.invoice)}</dd>`:''}
+      ${pii==='full'||pii==='mask'?`<dt>입금</dt><dd>${payState(o)}${o.pay==='외상'?' (외상)':''}</dd>`:''}
+    </dl>
+    ${stepRows.length?`<div class="steps">${stepRows.map(r=>`<div><span>${r[0]} · ${esc(r[1].who)}</span><span>${esc(r[1].at)}</span></div>`).join('')}</div>`:''}
+    ${f.hold?`<div class="notice" style="margin:0">보류 중: ${esc(f.hold.reason)} (${esc(f.hold.by)}, ${esc(f.hold.at)})${isAdmin()?` <button class="btn small" data-act="unhold" data-id="${f.id}" style="margin-left:6px">보류 해제</button>`:' · 관리자가 해제합니다'}</div>`:acts}
+  </article>`;
+}
+const holdSel = f => `<select data-act="hold" data-id="${f.id}" aria-label="보류 사유"><option value="">보류 걸기…</option>${HOLD_REASONS.map(r=>`<option>${r}</option>`).join('')}</select>`;
+function actsFor(f){
+  const id=f.id, st=f.status;
+  if(st==='produce') return `${hasSub(f.items)?`<label class="inline">부위 변경 <input lang="ko" data-act="subnote" data-id="${id}" value="${esc(f.subNote||'')}" placeholder="바꿨을 때만 적기 (예: 토시살 → 부채살)" aria-label="부위 변경 기록"></label>`:''}
+    <div class="acts">${f.isNew?`<button class="btn ghost small" data-act="ack" data-id="${id}">NEW 확인</button>`:''}<button class="btn small" data-act="next" data-id="${id}" data-st="${st}">생산 완료 → 포장</button>${holdSel(f)}</div>`;
+  if(st==='pack') return `<div class="acts"><button class="btn small" data-act="next" data-id="${id}" data-st="${st}">포장 완료 → 배송·수령</button>${holdSel(f)}</div>`;
+  if(st==='ship'){
+    const label = f.method==='방문 수령'?'방문 수령 완료':f.method==='직접 배송'?'직접 배송 시작':'택배 발송 (배송중)';
+    return `${f.method==='택배 발송'?`<label class="inline">운송장 <input data-act="invoice" data-id="${id}" value="${esc(f.invoice)}" inputmode="numeric" placeholder="선택 입력"></label>`:''}
+      <div class="acts"><button class="btn small" data-act="next" data-id="${id}" data-st="${st}">${label}</button>${holdSel(f)}</div>`;
+  }
+  if(st==='transit') return `<div class="acts"><button class="btn small" data-act="next" data-id="${id}" data-st="${st}">${f.method==='직접 배송'?'직접 배송 완료':'배송 완료'}</button>${holdSel(f)}</div>`;
+  return '';
+}
+
+/* ===== 취합 (관리자) ===== */
+function orderCard(o){
+  const ps = payState(o), rest = Math.max(0, o.total-paid(o)), ok = canApprove(o);
+  return `<article class="card">
+    <div class="top"><div><div class="no">${esc(o.no)} · 접수 ${esc(o.receiverName)} · ${esc(o.createdAt)}</div><div class="item">${itemsText(o.items)}</div></div>
+      <div class="tags"><span class="tag ${ps==='입금완료'?'ok':'red'}">${ps}</span>${orderDue(o)<todayISO()?'<span class="tag red">배송일 지남</span>':''}</div></div>
+    ${thumbs(o.items)}
+    <dl><dt>주문자</dt><dd>${esc(o.customer.name)} · ${esc(o.customer.phone)}</dd>
+      ${o.customer.addr?`<dt>주문자 주소</dt><dd>${esc(fmtAddr(o.customer))}</dd>`:''}
+      <dt>상품대금</dt><dd><b>${won(o.total)}</b> · ${esc(o.pay)} <span class="hint">(${o.items.map(i=>`${won(i.price)}×${i.qty}`).join(' + ')})</span>
+        ${o.adjust?`<br><span class="tag red">조정</span> 자동 계산 ${won(listTotal(o))} → ${won(o.total)} (${o.total<listTotal(o)?'할인':'추가'} ${won(Math.abs(listTotal(o)-o.total))}) · ${esc(o.adjust.reason)} · ${esc(o.adjust.by)}`:''}</dd>
+      ${orderGift(o)||o.gift?`<dt>상품권</dt><dd>${orderGift(o)?`${won(orderGift(o))} 증정 대상`:'대상 아님'}${o.gift?` · 지급 ${won(o.gift.amt)} (${esc(o.gift.by)})`:' · 지급 전'}</dd>`:''}
+      ${o.tags.length||o.memo?`<dt>작업 메모</dt><dd>${o.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join(' ')} ${esc(o.memo)}</dd>`:''}</dl>
+    ${o.ff.map(f=>`<div class="sub"><h4>${esc(f.no)} · ${esc(f.method)} · ${esc(f.due)}${f.time?' '+esc(f.time):''}</h4>
+      <dl><dt>상품</dt><dd>${itemsText(f.items)}</dd>${f.method==='방문 수령'?'':`<dt>받는 분</dt><dd>${esc(f.r.name)}${f.r.phone?' · '+esc(f.r.phone):''}</dd><dt>주소</dt><dd>${esc(fmtAddr(f.r))}</dd>${f.shipMemo?`<dt>배송 메모</dt><dd>${esc(f.shipMemo)}</dd>`:''}`}</dl></div>`).join('')}
+    <details class="sub" ${o.adjust?'open':''}><summary>상품대금 조정 (할인 등)</summary>
+      <div class="payrow" style="grid-template-columns:1fr 1.4fr auto">
+        <input inputmode="numeric" data-adjamt="${o.id}" value="${o.total.toLocaleString('ko-KR')}" aria-label="조정한 상품대금">
+        <input lang="ko" data-adjwhy="${o.id}" value="${esc(o.adjust?.reason||'')}" placeholder="사유 (예: 단체 할인)" aria-label="조정 사유">
+        <button class="btn small" data-act="adjust" data-id="${o.id}">조정</button></div>
+      ${o.adjust?`<button class="btn ghost small" data-act="adjustReset" data-id="${o.id}" style="margin-top:6px">조정 취소 (자동 계산 ${won(listTotal(o))}으로)</button>`:''}
+    </details>
+    <div class="sub paybox"><h4>입금 확인 — 받은 금액 ${won(paid(o))} / ${won(o.total)}</h4>
+      ${o.payments.map((p,i)=>`<div class="hint" style="margin:0">${esc(p.date)} · ${won(p.amount)} · ${esc(p.by)} <button class="x" data-act="payDel" data-id="${o.id}" data-i="${i}" aria-label="입금 기록 삭제" style="width:22px;height:22px;font-size:14px">×</button></div>`).join('')}
+      ${rest>0?`<div class="payrow"><input inputmode="numeric" data-payamt="${o.id}" value="${rest.toLocaleString('ko-KR')}" aria-label="입금액"><input type="date" data-paydate="${o.id}" value="${todayISO()}" aria-label="입금일"><button class="btn small" data-act="pay" data-id="${o.id}">입금 기록</button></div>`:''}
+      ${o.pay==='외상'&&rest>0?`<label class="check" style="margin-top:8px"><input type="checkbox" data-act="credit" data-id="${o.id}" ${o.creditOk?'checked':''}> 외상 거래로 승인 (입금 전 진행)</label>`:''}
+    </div>
+    ${ok?'':'<p class="hint" style="margin:0;color:var(--red)">입금이 확인돼야 승인할 수 있습니다.</p>'}
+    <div class="acts"><button class="btn ghost small" data-act="toIntake" data-id="${o.id}">접수로 되돌리기</button>
+      <button class="btn small" data-act="approve" data-id="${o.id}" ${ok?'':'disabled'}>승인 → 생산·배송 목록으로</button></div>
+  </article>`;
+}
+function giftTable(){
+  const g = db.gift, list = db.orders.filter(o=>o.stage!=='returned' && (orderGift(o) || o.gift));
+  if(!g.on && !list.length) return '';
+  return `<h3>상품권 증정 ${list.length}건${g.on?` · ${man(g.per)}당 ${man(g.amount)}${g.max?', 최대 '+man(g.max):''}`:' · 행사 꺼짐'}</h3>
+  ${list.length?`<div class="tablewrap"><table><thead><tr><th>주문번호</th><th>주문자</th><th class="num">상품대금</th><th class="num">증정 대상</th><th>입금</th><th>지급</th></tr></thead><tbody>
+    ${list.map(o=>{ const a=orderGift(o), diff=o.gift&&o.gift.amt!==a;
+      return `<tr><td>${esc(o.no)}</td><td>${esc(o.customer.name)}</td><td class="num">${won(o.total)}</td><td class="num"><b>${won(a)}</b></td><td>${payState(o)}</td>
+        <td>${o.gift?`${won(o.gift.amt)} 지급 · ${esc(o.gift.by)} · ${esc(o.gift.at)}${diff?' <span class="tag red">대상 금액과 다름</span>':''} <button class="btn ghost small" data-act="giftUndo" data-id="${o.id}">지급 취소</button>`
+          :`<button class="btn small" data-act="giftGive" data-id="${o.id}">지급함 기록</button>`}</td></tr>` }).join('')}
+    </tbody></table></div><p class="hint">모든 선물세트에 같은 기준입니다. 주문 1건의 상품대금(관리자 조정 뒤 금액)으로 계산합니다. 기준은 관리자 설정에서 바꿉니다.</p>`
+  :'<div class="empty">상품권 증정 대상 주문이 없습니다.</div>'}`;
+}
+function viewCollect(){
+  const wait = db.orders.filter(o=>o.stage==='collect').sort((a,b)=>orderDue(a).localeCompare(orderDue(b)));
+  const held = ffAll().filter(x=>x.f.hold).sort(byDue);
+  const live = db.orders.filter(o=>o.stage==='open' && !closed(o));
+  return `<h2>취합 — 관리자 모드</h2>
+  <p class="hint">접수된 주문을 확인하고, 입금이 확인되면 승인합니다. 승인하면 생산 목록과 배송 예정 목록에 나타납니다.</p>
+  <h3>승인 대기 ${wait.length}건 · 배송일 빠른 순</h3>
+  ${wait.length?`<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">${wait.map(orderCard).join('')}</div>`:'<div class="empty">승인 대기 주문이 없습니다.</div>'}
+  <h3>보류 중 ${held.length}건</h3>
+  ${held.length?`<div class="cards">${held.map(x=>ffCard(x.o,x.f,'all')).join('')}</div>`:'<div class="empty">보류 중인 건이 없습니다.</div>'}
+  ${giftTable()}
+  <h3>진행 중인 주문 — 되돌리기</h3>
+  ${live.length?`<div class="tablewrap"><table><thead><tr><th>작업번호</th><th>상품</th><th>배송일</th><th>단계</th><th>통제</th></tr></thead><tbody>
+    ${live.map(o=>o.ff.map((f,i)=>`<tr><td>${esc(f.no)}</td><td>${itemsText(f.items)}${f.subNote?`<br><span class="tag red">부위 변경</span> ${esc(f.subNote)}`:''}</td><td>${esc(f.due)}</td><td>${ST[f.status]}${f.hold?' · 보류':''}</td>
+      <td>${f.status==='produce'?(i===0&&o.ff.every(x=>x.status==='produce')?`<button class="btn ghost small" data-act="unapprove" data-id="${o.id}">승인 취소</button>`:''):`<button class="btn ghost small" data-act="back" data-id="${f.id}">← 이전 단계</button>`}</td></tr>`).join('')).join('')}
+    </tbody></table></div>`:'<div class="empty">진행 중인 주문이 없습니다.</div>'}`;
+}
+
+/* ===== 생산 · 포장 ===== */
+function prodTable(dates){
+  const rows = [];
+  dates.forEach(d=>{
+    const all = ffAll().filter(x=>x.f.due===d), names = [...new Set(all.flatMap(x=>x.f.items.map(i=>i.name)))];
+    names.forEach((n,i)=>{
+      const q = list => list.reduce((s,x)=>s+(x.f.items.find(it=>it.name===n)?.qty||0),0);
+      const tot = q(all), rem = q(all.filter(x=>x.f.status==='produce'));
+      rows.push(`<tr>${i===0?`<td rowspan="${names.length}"><b>${esc(d)}</b> (${WEEK[new Date(d+'T00:00').getDay()]})</td>`:''}<td>${esc(n)}</td><td class="num">${tot}</td><td class="num">${tot-rem}</td><td class="num ${rem?'remain':''}">${rem}</td></tr>`);
+    });
+  });
+  return `<div class="tablewrap"><table><thead><tr><th>배송일</th><th>선물세트</th><th class="num">총수량</th><th class="num">생산 완료</th><th class="num">남은 수량</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function partsTable(dates){
+  const rows = [], skipped = new Map();
+  dates.forEach(d=>{
+    const m = new Map();
+    ffAll().filter(x=>x.f.due===d && x.f.status==='produce').forEach(x=>x.f.items.forEach(it=>{
+      const p = prodOf(it.pid);
+      if(!p || !p.parts || !p.parts.length) return void skipped.set(it.name, (skipped.get(it.name)||0)+it.qty);
+      p.parts.forEach(([part,g,n,grade])=>{ const k=[part,grade||'',g].join('|'), r=m.get(k)||{part,grade:grade||'',g,packs:0,ask:false};
+        r.packs += n*it.qty; if(p.ask) r.ask=true; m.set(k,r) });
+    }));
+    const rs = [...m.values()].sort((a,b)=>a.part.localeCompare(b.part,'ko') || a.grade.localeCompare(b.grade) || b.g-a.g);
+    rs.forEach((r,i)=>rows.push(`<tr>${i===0?`<td rowspan="${rs.length}"><b>${esc(d)}</b> (${WEEK[new Date(d+'T00:00').getDay()]})</td>`:''}
+      <td>${esc(r.part)}${r.grade?`<span class="tag">${esc(r.grade)}</span>`:''}${r.ask?'<span class="tag red">표기 확인</span>':''}</td><td class="num">${fmtG(r.g)}</td><td class="num">${r.packs}</td><td class="num"><b>${fmtKg(r.g*r.packs)}</b></td></tr>`));
+  });
+  const skip = [...skipped].map(([n,q])=>`${esc(n)} × ${q}`).join(', ');
+  return `${rows.length?`<div class="tablewrap"><table><thead><tr><th>배송일</th><th>부위</th><th class="num">한 팩</th><th class="num">팩 수</th><th class="num">합계</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<div class="empty">남은 생산분에 부위 구성이 있는 세트가 없습니다.</div>'}
+    <p class="hint">아직 생산하지 않은 건만, 카탈로그에 적힌 구성대로 계산했습니다.${skip?` 부위 구성이 없는 상품은 뺐습니다: ${skip}`:''}</p>`;
+}
+function viewProduce(){
+  const list = ffOf('produce').sort(byDue);
+  const dates = [...new Set(list.map(x=>x.f.due))].sort();
+  if(ui.pdate && !dates.includes(ui.pdate)) ui.pdate='';
+  const shown = ui.pdate ? list.filter(x=>x.f.due===ui.pdate) : list;
+  const fresh = list.filter(x=>x.f.isNew).length;
+  return `<h2>생산</h2>
+  ${fresh?`<p class="notice">새로 승인된 주문 <b>${fresh}건</b>이 들어왔습니다. 노란 바탕의 NEW 건을 확인해 주세요.</p>`:''}
+  ${list.length?`<div class="datebar" role="group" aria-label="배송일 고르기">
+      <button data-act="pdate" data-d="" class="${ui.pdate?'':'on'}">전체 ${list.length}건</button>
+      ${dates.map(d=>`<button data-act="pdate" data-d="${d}" class="${ui.pdate===d?'on':''}">${dayShort(d)} ${list.filter(x=>x.f.due===d).length}건</button>`).join('')}
+      <button data-act="print">인쇄</button></div>
+    <h3>${ui.pdate?esc(ui.pdate)+' 생산할 목록':'일자별 생산할 수량'}</h3>${prodTable(ui.pdate?[ui.pdate]:dates)}
+    <h3>${ui.pdate?esc(ui.pdate)+' ':'일자별 '}부위별 필요량</h3>${partsTable(ui.pdate?[ui.pdate]:dates)}
+    <h3>생산 대기 ${shown.length}건 · 배송일 빠른 순</h3>
+    <div class="cards">${shown.map(x=>ffCard(x.o,x.f,'work',actsFor(x.f))).join('')}</div>`
+  :'<div class="empty">생산 대기 건이 없습니다. 취합에서 승인하면 여기에 나타납니다.</div>'}`;
+}
+function viewPack(){
+  const list = ffOf('pack').sort(byDue);
+  return `<h2>포장</h2><h3>포장 대기 ${list.length}건 · 배송일 빠른 순</h3>
+  ${list.length?`<div class="cards">${list.map(x=>ffCard(x.o,x.f,'work',actsFor(x.f))).join('')}</div>`:'<div class="empty">포장 대기 건이 없습니다.</div>'}`;
+}
+
+/* ===== 배송·수령 ===== */
+function viewShip(){
+  const wait = ffOf('ship').sort(byDue), tr = ffOf('transit').sort(byDue);
+  const soon = ffAll().filter(x=>['produce','pack'].includes(x.f.status)).sort(byDue);
+  return `<h2>배송·수령</h2>
+  <h3>배송·수령 대기 ${wait.length}건 · 배송일 빠른 순</h3>
+  ${wait.length?`<div class="cards">${wait.map(x=>ffCard(x.o,x.f,'ship',actsFor(x.f))).join('')}</div>`:'<div class="empty">포장이 끝난 건이 없습니다.</div>'}
+  <h3>배송중 ${tr.length}건</h3>
+  ${tr.length?`<div class="cards">${tr.map(x=>ffCard(x.o,x.f,'ship',actsFor(x.f))).join('')}</div>`:'<div class="empty">배송중인 건이 없습니다.</div>'}
+  <h3>배송 예정 ${soon.length}건 · 생산·포장 중</h3>
+  ${soon.length?`<div class="tablewrap"><table><thead><tr><th>배송일</th><th>작업번호</th><th>방식</th><th>상품</th><th>지금 단계</th></tr></thead><tbody>
+    ${soon.map(x=>`<tr><td>${esc(x.f.due)}${x.f.time?' '+esc(x.f.time):''}</td><td>${esc(x.f.no)}</td><td>${esc(x.f.method)}</td><td>${itemsText(x.f.items)}</td><td>${ST[x.f.status]}${x.f.hold?' · 보류':''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">받는 분과 주소는 포장이 끝나면 보입니다.</p>`:'<div class="empty">승인된 예정 건이 없습니다.</div>'}`;
+}
+
+/* ===== 현황 (점장) ===== */
+function viewStatus(){
+  const t = todayISO(), live = ffAll().filter(x=>x.f.status!=='done');
+  const sets = { today: live.filter(x=>x.f.due===t), late: live.filter(x=>x.f.due<t), hold: live.filter(x=>x.f.hold) };
+  const unpaid = db.orders.filter(o=>o.stage!=='returned' && payState(o)!=='입금완료');
+  const q = ui.q.trim();
+  let list = ui.sfilter && ui.sfilter!=='unpaid' ? sets[ui.sfilter] : ffAll();
+  if(ui.sfilter==='unpaid') list = ffAll().filter(x=>unpaid.includes(x.o));
+  if(q) list = list.filter(x=>[x.f.no,x.f.method,x.f.due,...x.f.items.map(i=>i.name)].some(s=>s.includes(q)));
+  const tile = (k,n,l) => `<button data-act="sfilter" data-k="${k}" class="${ui.sfilter===k?'on':''}"><b style="color:${n&&k!=='today'?'var(--red)':'inherit'}">${n}</b><span>${l}</span></button>`;
+  return `<h2>현황</h2>
+  <div class="tiles">${tile('today',sets.today.length,'오늘 배송·수령')}${tile('late',sets.late.length,'배송일 지남')}${tile('hold',sets.hold.length,'보류')}${tile('unpaid',unpaid.length,'미입금 주문')}</div>
+  ${ui.sfilter==='unpaid'&&unpaid.some(o=>o.stage==='collect')?`<p class="hint">취합 대기 중인 미입금 주문 ${unpaid.filter(o=>o.stage==='collect').length}건은 승인 전이라 아래 목록에는 없습니다.</p>`:''}
+  <input data-act="q" placeholder="작업번호·선물세트·배송일로 찾기" value="${esc(ui.q)}" aria-label="찾기" style="margin-bottom:10px">
+  <div id="statusList">${statusList(list)}</div>`;
+}
+const statusList = list => list.length ? `<p class="hint">${list.length}건 · 배송일 빠른 순</p><div class="cards">${list.sort(byDue).map(x=>ffCard(x.o,x.f,'all')).join('')}</div>` : '<div class="empty">해당하는 건이 없습니다.</div>';
+
+/* ===== 관리자 설정 ===== */
+function viewAdmin(){
+  const memoBox = (key,title) => `<section class="panel"><h2>${title}</h2>
+    <ul class="list">${db[key].map((m,i)=>`<li>${esc(m)}<button class="x" data-act="memoDel" data-key="${key}" data-i="${i}" aria-label="${esc(m)} 삭제">×</button></li>`).join('')}</ul>
+    <div class="addrow"><input lang="ko" data-add="${key}" placeholder="새 문구" aria-label="${title} 추가"><button class="btn small" data-act="memoAdd" data-key="${key}">추가</button></div></section>`;
+  return `<h2>관리자 설정</h2>
+  <div class="admingrid">
+    <section class="panel"><h2>선물세트와 단가</h2><p class="hint">2026년 추석 카탈로그 기준으로 넣었습니다. 이번 명절 이름·단가가 정해지면 여기서 고칩니다. 단가를 바꿔도 이미 접수된 주문의 금액은 바뀌지 않습니다.</p>
+      ${db.products.map((p,i)=>`<div class="erow p">${pic(p.id)}<input lang="ko" data-prod="${i}" data-k="name" value="${esc(p.name)}" aria-label="선물세트 이름"><input inputmode="numeric" data-prod="${i}" data-k="price" value="${p.price.toLocaleString('ko-KR')}" aria-label="단가" style="text-align:right"><button class="x" data-act="prodDel" data-i="${i}" aria-label="${esc(p.name)} 삭제">×</button></div>`).join('')}
+      <div class="erow p" style="margin-top:12px"><span></span><input lang="ko" id="np_name" placeholder="새 선물세트 이름"><input inputmode="numeric" id="np_price" placeholder="단가" style="text-align:right"><span></span></div>
+      <button class="btn small" data-act="prodAdd" style="margin-top:8px">선물세트 추가</button></section>
+    <section class="panel"><h2>직원과 역할</h2><p class="hint">주문 접수는 모든 직원이 할 수 있습니다. 역할은 여러 개를 줄 수 있습니다.</p>
+      ${db.staff.map((s,i)=>`<div class="erow s"><input lang="ko" data-staff="${i}" data-k="name" value="${esc(s.name)}" aria-label="직원 이름"><div class="roles">${ROLES.map(([r,l])=>`<label><input type="checkbox" data-staff="${i}" data-role="${r}" ${s.roles.includes(r)?'checked':''}>${l}</label>`).join('')}</div><button class="x" data-act="staffDel" data-i="${i}" aria-label="${esc(s.name)} 삭제">×</button></div>`).join('')}
+      <div class="addrow"><input lang="ko" id="ns_name" placeholder="새 직원 이름"><button class="btn small" data-act="staffAdd">직원 추가</button></div></section>
+    <section class="panel"><h2>명절 이름과 행사 기간</h2><p class="hint">기간을 넣으면 희망 배송·수령일이 기간 밖일 때 접수 화면에서 알려 줍니다. 비워 두면 검사하지 않습니다. (2026년 추석 카탈로그의 행사 기간은 2026-08-06 ~ 2026-09-24였습니다.)</p>
+      <label>명절 이름</label><input lang="ko" data-season="name" value="${esc(db.season.name)}" placeholder="예: 2027 설">
+      <div class="row2"><div><label>시작일</label><input type="date" data-season="from" value="${esc(db.season.from)}"></div><div><label>마지막 날</label><input type="date" data-season="to" value="${esc(db.season.to)}"></div></div></section>
+    <section class="panel"><h2>상품권 증정 행사</h2><p class="hint">모든 선물세트에 같은 기준으로, 주문 1건의 상품대금(관리자 조정 뒤 금액)으로 증정 금액을 계산합니다. 지급 기록은 취합 화면에서 합니다. 처음 값은 2026년 추석 카탈로그의 행사 내용입니다.</p>
+      <label class="check"><input type="checkbox" data-gift="on" ${db.gift.on?'checked':''}> 상품권 증정 행사 진행</label>
+      <div class="row2"><div><label>구매 금액마다</label><input inputmode="numeric" data-gift="per" data-gnum value="${db.gift.per.toLocaleString('ko-KR')}" aria-label="기준 구매 금액"></div><div><label>증정 상품권</label><input inputmode="numeric" data-gift="amount" data-gnum value="${db.gift.amount.toLocaleString('ko-KR')}" aria-label="증정 상품권 금액"></div></div>
+      <label>주문 1건당 최대 (0이면 한도 없음)</label><input inputmode="numeric" data-gift="max" data-gnum value="${db.gift.max.toLocaleString('ko-KR')}" aria-label="최대 증정 금액"></section>
+    ${memoBox('orderMemos','작업 메모 선택지')}${memoBox('shipMemos','배송 메모 선택지')}
+  </div>
+  <h3>주문 자료</h3>
+  <div class="panel">
+    <div class="acts" style="margin:0 0 10px">
+      <button class="btn ghost small" data-act="sample">연습용 가상 주문 넣기</button>
+      <button class="btn danger small" data-act="delPicked" ${ui.picked.size?'':'disabled'}>선택한 ${ui.picked.size}건 삭제</button>
+      <button class="btn danger small" data-act="delAll" ${db.orders.length?'':'disabled'}>전체 주문 삭제</button>
+    </div>
+    ${db.orders.length?`<div class="tablewrap"><table><thead><tr><th></th><th>주문번호</th><th>주문자</th><th>상품</th><th class="num">상품대금</th><th>상태</th></tr></thead><tbody>
+      ${db.orders.map(o=>`<tr><td><input type="checkbox" data-act="pick" data-id="${o.id}" ${ui.picked.has(o.id)?'checked':''} aria-label="${esc(o.no)} 선택" style="width:18px;height:18px;min-height:0"></td><td>${esc(o.no)}</td><td>${esc(o.customer.name)}</td><td>${itemsText(o.items)}</td><td class="num">${won(o.total)}</td>
+        <td>${o.stage==='returned'?'접수로 되돌아옴':o.stage==='collect'?'취합 대기':closed(o)?'완료':'진행 중'} · ${payState(o)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">주문이 없습니다.</div>'}
+  </div>`;
+}
+function sample(){
+  if(!confirm('연습용 가상 주문 4건을 넣을까요? (기존 주문은 그대로 둡니다)')) return;
+  const day = n => { const d=new Date(); d.setDate(d.getDate()+n); return isoOf(d) };
+  const P = db.products; if(!P.length) return toast('선물세트를 먼저 등록해 주세요.');
+  const SP = [4,17,24,28].map(i=>P[i%P.length]);
+  const it = (i,q) => ({pid:SP[i].id, name:SP[i].name, price:SP[i].price, qty:q});
+  const cust = n => ({name:'가상 고객 '+n, phone:'010-0000-00'+pad(n), zip:'00000', addr:'가상시 예시로 '+n, detail:n+'호'});
+  const who = db.staff.find(s=>!s.roles.length) || me();
+  const mk = (n,items,pay,ffs,tags=[]) => createOrder({customer:cust(n), items, pay, tags, memo:'', draft:null,
+    ffs:ffs.map(f=>({time:'', shipMemo:'', r:blankAddr(), ...f}))}, who);
+  const recv = n => ({name:'가상 받는 분 '+n, phone:'010-1111-00'+pad(n), zip:'00000', addr:'가상시 배송로 '+n, detail:''});
+  const a = mk(1,[it(0,10),it(2,4)],'계좌이체',[
+    {method:'택배 발송',due:day(5),r:recv(1),shipMemo:db.shipMemos[0]||'',items:[{...it(0,6)}]},
+    {method:'방문 수령',due:day(4),time:'15:00',items:[{...it(0,2)},{...it(2,4)}]},
+    {method:'직접 배송',due:day(5),time:'10:00',r:recv(2),items:[{...it(0,2)}]}],[db.orderMemos[0]].filter(Boolean));
+  const b = mk(2,[it(1,3)],'외상',[{method:'택배 발송',due:day(6),r:recv(3),items:[{...it(1,3)}]}]);
+  const c = mk(3,[it(0,5),it(3,5)],'카드',[{method:'직접 배송',due:day(6),time:'14:00',r:recv(4),items:[{...it(0,5)},{...it(3,5)}]}]);
+  const d = mk(4,[it(2,8)],'현금',[{method:'택배 발송',due:day(2),r:recv(5),items:[{...it(2,8)}]}]);
+  [a,b,c,d].forEach(o=>{ o.ff.forEach(f=>f.items.forEach(i=>{delete i.price})); logTo(o,'연습용 가상 주문') });
+  const adminName = (db.staff.find(s=>s.roles.includes('admin'))||me()).name;
+  const approve = (o,isNew) => { o.payments.push({amount:o.total,date:todayISO(),by:adminName,at:nowText()}); o.stage='open'; o.approved={who:adminName,at:nowText()}; o.ff.forEach(f=>{f.status='produce';f.isNew=isNew}) };
+  approve(c,false); approve(d,true);
+  save(); render(); toast('가상 주문을 넣었습니다. 취합 대기 2건, 생산 대기 2건입니다.');
+}
+
+/* ===== 선물세트 고르기 창 · 사진 크게 보기 ===== */
+const BUDGETS = [['5만원 이하',0,50000],['5~10만원',50001,100000],['10~20만원',100001,200000],['20~30만원',200001,300000],['30만원 넘게',300001,Infinity]];
+function setDraftQty(pid,q){   // 담은 수량을 q로 맞춘다 (0이면 뺀다)
+  const d=ui.draft, i=d.items.findIndex(x=>x.pid===pid), cur=i<0?0:(+d.items[i].qty||0);
+  q = Math.max(0, Math.min(9999, Math.floor(+q||0)));
+  if(q===cur) return;
+  if(q===0){ d.items.splice(i,1); d.ff.forEach(f=>delete f.alloc[pid]); return }
+  if(i<0){ const p=prodOf(pid); d.items.push({pid,name:p.name,price:p.price,qty:String(q)}) } else d.items[i].qty=String(q);
+  if(d.ff.length>1) d.ff[0].alloc[pid]=String(Math.max(0,(+d.ff[0].alloc[pid]||0)+q-cur));
+}
+const draftQty = pid => +(ui.draft.items.find(i=>i.pid===pid)?.qty)||0;
+const addToDraft = (pid,q) => setDraftQty(pid, draftQty(pid)+q);
+const stepper = (pid,q,name) => `<div class="stp"><button type="button" data-act="pickDec" data-pid="${pid}" aria-label="${esc(name)} 하나 빼기">−</button><input inputmode="numeric" data-pq="${pid}" value="${q}" aria-label="${esc(name)} 수량"><button type="button" data-act="pickAdd" data-pid="${pid}" aria-label="${esc(name)} 하나 더">+</button></div>`;
+const cardCtl = (p,q) => q ? stepper(p.id,q,p.name) : `<button type="button" class="btn small" data-act="pickAdd" data-pid="${p.id}" style="width:100%">담기</button>`;
+function updateCard(pid){   // 수량이 바뀐 카드와 담은 목록만 고친다 (사진을 다시 그리지 않는다)
+  const el = $(`#prodGrid [data-ctl="${pid}"]`), q = draftQty(pid);
+  if(el){ el.innerHTML = cardCtl(prodOf(pid), q); el.closest('.pcard').classList.toggle('in', !!q) }
+  renderCart();
+}
+function renderProd(){
+  const catOf = p => p.cat||'기타', cats = [...new Set(db.products.map(catOf))];
+  if(ui.pcat && !cats.includes(ui.pcat)) ui.pcat='';
+  const inBud = (p,b) => p.price>=b[1] && p.price<=b[2];
+  $('#prodBudget').innerHTML = `<button type="button" data-act="pbud" data-b="" class="${ui.pbud===''?'on':''}">전체</button>`
+    + BUDGETS.map((b,i)=>`<button type="button" data-act="pbud" data-b="${i}" class="${ui.pbud===String(i)?'on':''}">${b[0]} ${db.products.filter(p=>inBud(p,b)).length}</button>`).join('');
+  $('#prodCats').innerHTML = `<button type="button" data-act="pcat" data-c="" class="${ui.pcat?'':'on'}">전체</button>`
+    + cats.map(c=>`<button type="button" data-act="pcat" data-c="${esc(c)}" class="${ui.pcat===c?'on':''}">${esc(c)} ${db.products.filter(p=>catOf(p)===c).length}</button>`).join('');
+  const q = ui.pq.trim();
+  let list = db.products.filter(p=>(!ui.pcat || catOf(p)===ui.pcat) && (ui.pbud==='' || inBud(p,BUDGETS[+ui.pbud])) && (!q || [p.name,p.desc,p.code,p.plu].some(x=>x&&String(x).includes(q))));
+  if(ui.psort) list = [...list].sort((a,b)=>ui.psort==='lo' ? a.price-b.price : b.price-a.price);
+  $('#prodSort').value = ui.psort; if($('#prodQ').value!==ui.pq) $('#prodQ').value = ui.pq;
+  const narrowed = ui.pcat || ui.pbud!=='' || q;
+  $('#prodInfo').innerHTML = `${list.length}종 보임 · 2026년 추석 카탈로그 기준 · 사진을 누르면 크게 보입니다.${narrowed?' <button type="button" class="btn ghost small" data-act="pclear">조건 지우기</button>':''}`;
+  $('#prodGrid').innerHTML = list.map(p=>{
+    const inq = draftQty(p.id);
+    return `<article class="pcard ${inq?'in':''}">${p.img?`<img class="zm" src="${esc(p.img)}" alt="${esc(p.name)} 사진" loading="lazy" data-zoom="${p.id}">`:'<div class="noimg">사진 없음</div>'}
+      <div class="pbody"><div class="no">${esc(p.code||'')}${p.plu?' · 상품코드 '+esc(p.plu):''}${p.rep?' · 대표 사진':''}</div><div class="pname">${esc(p.name)}</div>
+        <div class="pprice">${priceHtml(p)}</div><p class="pdesc">${esc(p.desc||'')}${p.sub?' <span class="tag">부위 변경 가능</span>':''}</p>
+        <div data-ctl="${p.id}">${cardCtl(p,inq)}</div></div></article>` }).join('')
+    || '<div class="empty" style="grid-column:1/-1">조건에 맞는 선물세트가 없습니다.</div>';
+  renderCart();
+}
+function renderCart(){
+  const d = ui.draft, n = d.items.length, cnt = d.items.reduce((s,i)=>s+(+i.qty||0),0), tot = draftTotal(), gl = n ? giftLine(d.items) : '';
+  $('#prodCart').innerHTML = `${n&&ui.pcart?`<div class="cartlist">${d.items.map(it=>`<div class="cartrow">${pic(it.pid)}<div class="nm">${esc(it.name)}<small>${won(it.price)}${prodOf(it.pid)?.sub?' · ※ 부위 변경 가능':''}</small></div>${stepper(it.pid,+it.qty||0,it.name)}<b>${won(it.price*(+it.qty||0))}</b><button type="button" class="x" data-act="pickDel" data-pid="${it.pid}" aria-label="${esc(it.name)} 빼기">×</button></div>`).join('')}</div>`:''}
+    <div class="cartsum"><div class="sumtxt">${n?`담은 선물세트 <b>${n}종 ${cnt}개</b> · 합계 <b>${won(tot)}</b>`:'아직 담은 선물세트가 없습니다. 사진 아래 「담기」를 눌러 주세요.'}${gl?`<div class="hint" style="margin:2px 0 0">${gl}</div>`:''}</div>
+      ${n?`<button type="button" class="btn ghost small" data-act="pcartToggle" aria-expanded="${ui.pcart}">${ui.pcart?'목록 접기':'담은 목록 고치기'}</button>`:''}
+      <button type="button" class="btn small" data-act="prodClose">${n?'다 골랐습니다':'닫기'}</button></div>`;
+}
+function syncPick(focusSel, pid){   // 담은 내용이 바뀐 뒤 접수 화면과 고르기 창을 함께 고친다
+  const y = window.scrollY; render(); window.scrollTo(0,y);
+  if(!$('#prodModal').hidden){ updateCard(pid); if(focusSel) ($(focusSel) || $('#prodX')).focus() }
+}
+function openZoom(pid){
+  const p = prodOf(pid); if(!p || !p.img) return;
+  $('#zoomBody').innerHTML = `<img src="${esc(p.img)}" alt="${esc(p.name)} 사진" style="width:100%;border-radius:10px;display:block">
+    <div class="no" style="margin-top:10px">${esc(p.code||'')}${p.cat?' · '+esc(p.cat):''}${p.plu?' · 상품코드 '+esc(p.plu):''}${p.rep?' · 대표 사진':''}</div><div class="item">${esc(p.name)}</div>
+    <div class="pprice">${priceHtml(p)}</div><p class="hint">${esc(p.desc||'')}${p.sub?'<br>※ '+SUB_NOTE:''}</p>
+    ${$('#prodModal').hidden?'':`<button class="btn full" type="button" data-act="pickAdd" data-pid="${p.id}" style="margin:0 0 8px">이 세트 담기${draftQty(p.id)?` (지금 ${draftQty(p.id)}개)`:''}</button>`}`;
+  $('#zoomModal').hidden = false;
+}
+
+/* ===== 주소 입력 창 ===== */
+let addrCtx = null;
+const Postcode = () => (window.kakao && kakao.Postcode) || (window.daum && daum.Postcode) || null;
+function openAddr(path){
+  const cur = getPath(ui.draft, path);
+  addrCtx = {path, zip:cur.zip, addr:cur.addr, jibun:'', detail:cur.detail};
+  $('#addrModal').hidden = false;
+  cur.addr ? showAddrFields() : startAddrSearch();
+}
+function startAddrSearch(){
+  const P = Postcode(), box = $('#addrSearch');
+  if(!P){ addrCtx.manual = true; showAddrFields(); return }
+  addrCtx.manual = false;
+  $('#addrHelp').textContent = '도로명, 건물 이름, 지번으로 검색한 뒤 목록에서 주소를 고르세요.';
+  box.hidden = false; box.innerHTML = ''; $('#addrFields').hidden = true; $('#addrOk').hidden = true; $('#addrAgain').hidden = true;
+  new P({ width:'100%', height:'100%', oncomplete(data){
+    addrCtx.zip = data.zonecode;
+    addrCtx.addr = (data.roadAddress || data.autoRoadAddress || data.address) + (data.buildingName ? ` (${data.buildingName})` : '');
+    addrCtx.jibun = data.jibunAddress || data.autoJibunAddress || '';
+    showAddrFields();
+  }}).embed(box, {autoClose:false});
+}
+function showAddrFields(){
+  const manual = addrCtx.manual || !Postcode();
+  $('#addrSearch').hidden = true; $('#addrFields').hidden = false; $('#addrOk').hidden = false; $('#addrAgain').hidden = manual;
+  $('#addrHelp').textContent = manual ? '주소 검색을 불러오지 못했습니다(인터넷 연결 확인). 우편번호와 도로명 주소를 직접 입력해 주세요.' : '상세 주소(동·호수)를 입력한 뒤 [이 주소로 입력]을 누르세요.';
+  const z=$('#a_zip'), a=$('#a_addr');
+  z.value = addrCtx.zip; a.value = addrCtx.addr; z.readOnly = a.readOnly = !manual;
+  $('#a_jibun').textContent = addrCtx.jibun ? '지번: '+addrCtx.jibun : '';
+  $('#a_detail').value = addrCtx.detail || '';
+  (manual && !addrCtx.zip ? z : $('#a_detail')).focus();
+}
+function closeAddr(){ $('#addrModal').hidden = true; $('#addrSearch').innerHTML=''; addrCtx = null }
+function confirmAddr(){
+  const zip=$('#a_zip').value.trim(), addr=$('#a_addr').value.trim(), detail=$('#a_detail').value.trim();
+  if(!/^\d{5}$/.test(zip)){ toast('우편번호 5자리를 확인해 주세요.'); return $('#a_zip').focus() }
+  if(!addr){ toast('도로명 주소를 입력해 주세요.'); return $('#a_addr').focus() }
+  if(!detail && !confirm('상세 주소(동·호수) 없이 입력할까요?')) return $('#a_detail').focus();
+  const t = getPath(ui.draft, addrCtx.path); t.zip=zip; t.addr=addr; t.detail=detail;
+  closeAddr(); render();
+}
+
+/* ===== 단계 처리 ===== */
+function moveNext(fid, expect){
+  const x = find(fid); if(!x) return; const {o,f} = x;
+  if(f.status!==expect) { toast('방금 다른 직원이 먼저 처리했습니다. 화면을 새로 고쳤습니다.'); return render() }
+  if(!can(STAGE_ROLE[f.status])) return toast('이 단계를 처리할 권한이 없습니다.');
+  if(f.hold) return toast('보류 중인 건입니다. 관리자가 해제해야 합니다.');
+  const from = f.status, to = from==='ship' ? (f.method==='방문 수령'?'done':'transit') : NEXT[from];
+  f.steps[from] = {who:me().name, at:nowText()}; f.status = to; f.isNew = false;
+  logTo(o, `${f.no}: ${ST[from]} → ${ST[to]}`);
+  save(); render(); toast(`${f.no} · ${ST[to]}${closed(o)?' · 주문이 모두 끝났습니다':''}`);
+}
+function moveBack(fid){
+  const x = find(fid); if(!x || !isAdmin()) return; const {o,f} = x;
+  const to = {pack:'produce', ship:'pack', transit:'ship', done:f.method==='방문 수령'?'ship':'transit'}[f.status]; if(!to) return;
+  if(!confirm(`${f.no}을(를) 이전 단계(${ST[to]})로 되돌릴까요?`)) return;
+  logTo(o, `${f.no}: 되돌리기 ${ST[f.status]} → ${ST[to]}`); delete f.steps[to]; f.status = to;
+  save(); render();
+}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('click', e=>{
+  if(e.target.id==='addrModal') return closeAddr();
+  if(e.target.id==='zoomModal') return void($('#zoomModal').hidden=true);
+  if(e.target.id==='prodModal') return void($('#prodModal').hidden=true);
+  const z = e.target.closest('[data-zoom]'); if(z) return openZoom(z.dataset.zoom);
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const a = b.dataset.act, id = b.dataset.id, d = ui.draft;
+  const order = () => db.orders.find(o=>o.id===id);
+  switch(a){
+    case 'tab': ui.tab=b.dataset.tab; render(); window.scrollTo({top:0}); break;
+    case 'addItem': {
+      const pid=$('#pickPid').value, q=+$('#pickQty').value.replace(/\D/g,'');
+      if(!pid){ toast('선물세트를 골라 주세요.'); return $('#pickPid').focus() }
+      if(!q){ toast('수량을 입력해 주세요.'); return $('#pickQty').focus() }
+      addToDraft(pid,q);
+      render(); $('#pickPid').focus(); break; }
+    case 'prodOpen': ui.pcart=false; renderProd(); $('#prodModal').hidden=false; $('#prodX').focus(); break;
+    case 'prodClose': $('#prodModal').hidden=true; $('[data-act="prodOpen"]')?.focus(); break;
+    case 'pcat': ui.pcat=b.dataset.c; renderProd(); break;
+    case 'pbud': ui.pbud=b.dataset.b; renderProd(); break;
+    case 'pclear': ui.pcat=''; ui.pbud=''; ui.pq=''; renderProd(); break;
+    case 'pcartToggle': ui.pcart=!ui.pcart; renderCart(); $('[data-act="pcartToggle"]').focus(); break;
+    case 'pickAdd': case 'pickDec': case 'pickDel': {
+      const pid=b.dataset.pid, box=b.closest('#prodCart')?'#prodCart':'#prodGrid', inZoom=!!b.closest('#zoomModal');
+      setDraftQty(pid, a==='pickDel' ? 0 : draftQty(pid)+(a==='pickAdd'?1:-1));
+      if(!ui.draft.items.length) ui.pcart=false;
+      if(inZoom){ $('#zoomModal').hidden=true; toast(`${prodOf(pid).name} 담았습니다. 지금 ${draftQty(pid)}개`) }
+      syncPick(`${box} [data-act="${a}"][data-pid="${pid}"], ${box} [data-pid="${pid}"]`, pid); break; }
+    case 'zoomClose': $('#zoomModal').hidden=true; break;
+    case 'rmItem': { const it=d.items.splice(+b.dataset.i,1)[0]; d.ff.forEach(f=>delete f.alloc[it.pid]); render(); break; }
+    case 'addFF': {
+      if(d.ff.length===1) d.items.forEach(it=>d.ff[0].alloc[it.pid]=String(it.qty));
+      const last=d.ff[d.ff.length-1], nf=newDraftFF(); nf.y=last.y; nf.m=last.m; nf.d=last.d; d.ff.push(nf); render();
+      document.querySelectorAll('.ffb')[d.ff.length-1].scrollIntoView({block:'start',behavior:'smooth'}); break; }
+    case 'rmFF': d.ff.splice(+b.dataset.i,1); render(); break;
+    case 'addr': openAddr(b.dataset.path); break;
+    case 'addrCancel': closeAddr(); break;
+    case 'addrSearch': startAddrSearch(); break;
+    case 'addrOk': confirmAddr(); break;
+    case 'edit': { const o=order(); if(!o.draft) return toast('이 주문은 연습용 자료라 고칠 수 없습니다.'); ui.draft=JSON.parse(JSON.stringify(o.draft)); ui.draft.id=o.id; render(); window.scrollTo({top:0}); break; }
+    case 'cancelEdit': ui.draft=newDraft(); render(); break;
+    case 'pay': case 'payDel': case 'approve': case 'toIntake': case 'unapprove': case 'adjust': case 'adjustReset': case 'giftGive': case 'giftUndo': {
+      if(!isAdmin()) return toast('관리자만 할 수 있습니다.');
+      const o=order();
+      if(a==='giftGive'){ const amt=orderGift(o); if(!amt) return toast('상품권 증정 대상이 아닙니다.');
+        o.gift={amt, by:me().name, at:nowText()}; logTo(o,`상품권 ${won(amt)} 지급 기록`); save(); render(); toast(`${o.no} 상품권 ${won(amt)} 지급을 기록했습니다.`); break; }
+      if(a==='giftUndo'){ if(!confirm(`${o.no} 주문의 상품권 지급 기록을 지울까요?`)) return; logTo(o,`상품권 ${won(o.gift.amt)} 지급 기록 취소`); o.gift=null; save(); render(); break; }
+      if(a==='adjust'){ const raw=$(`[data-adjamt="${id}"]`).value.replace(/\D/g,''), why=$(`[data-adjwhy="${id}"]`).value.trim(), amt=+raw, base=listTotal(o);
+        if(raw==='') return toast('조정한 상품대금을 입력해 주세요.');
+        if(amt===base && !o.adjust) return toast('자동 계산 금액과 같습니다.');
+        if(!why){ toast('조정 사유를 적어 주세요.'); return $(`[data-adjwhy="${id}"]`).focus() }
+        if(hasPhone(why)) return toast('사유에는 전화번호를 적지 않습니다.');
+        const before=o.total; o.total=amt; o.adjust = amt===base ? null : {reason:why, by:me().name, at:nowText()};
+        logTo(o,`상품대금 조정 ${won(before)} → ${won(amt)} (${why})`); save(); render(); toast(`${o.no} 상품대금을 ${won(amt)}으로 조정했습니다.`); break; }
+      if(a==='adjustReset'){ const before=o.total; o.total=listTotal(o); o.adjust=null; logTo(o,`상품대금 조정 취소 ${won(before)} → ${won(o.total)}`); save(); render(); break; }
+      if(a==='pay'){ const amt=+$(`[data-payamt="${id}"]`).value.replace(/\D/g,''), date=$(`[data-paydate="${id}"]`).value;
+        if(!amt) return toast('입금액을 입력해 주세요.'); if(!date) return toast('입금일을 선택해 주세요.');
+        o.payments.push({amount:amt,date,by:me().name,at:nowText()}); logTo(o,`입금 기록 ${won(amt)} → ${payState(o)}`); }
+      else if(a==='payDel'){ if(!confirm('이 입금 기록을 지울까요?')) return; const p=o.payments.splice(+b.dataset.i,1)[0]; logTo(o,`입금 기록 삭제 ${won(p.amount)}`); }
+      else if(a==='approve'){ if(!canApprove(o)) return toast('입금이 확인돼야 승인할 수 있습니다.');
+        o.stage='open'; o.approved={who:me().name,at:nowText()}; o.ff.forEach(f=>{f.status='produce';f.isNew=true});
+        logTo(o,`취합 승인 (${payState(o)}${o.creditOk?', 외상 승인':''}) → 생산 대기`); toast(`${o.no} 승인. 생산 목록과 배송 예정에 올라갔습니다.`); }
+      else if(a==='toIntake'){ const note=prompt('접수로 되돌리는 사유를 적어 주세요. (전화번호는 적지 않습니다)','수량 확인 필요'); if(note===null) return;
+        if(hasPhone(note)) return toast('사유에는 전화번호를 적지 않습니다.'); o.stage='returned'; o.returnNote=note.trim(); logTo(o,'접수로 되돌림: '+note.trim()); }
+      else { if(!confirm(`${o.no} 주문의 승인을 취소하고 취합 대기로 되돌릴까요?`)) return; o.stage='collect'; o.approved=null; o.ff.forEach(f=>{f.status='collect';f.isNew=false;f.hold=null}); logTo(o,'승인 취소 → 취합 대기'); }
+      save(); render(); break; }
+    case 'next': moveNext(id, b.dataset.st); break;
+    case 'back': moveBack(id); break;
+    case 'ack': { const x=find(id); x.f.isNew=false; save(); render(); break; }
+    case 'unhold': { if(!isAdmin()) return; const x=find(id); logTo(x.o,`${x.f.no}: 보류 해제 (${x.f.hold.reason})`); x.f.hold=null; save(); render(); break; }
+    case 'pdate': ui.pdate=b.dataset.d; render(); break;
+    case 'print': window.print(); break;
+    case 'sfilter': ui.sfilter = ui.sfilter===b.dataset.k ? '' : b.dataset.k; render(); break;
+    case 'prodAdd': { const n=$('#np_name').value.trim(), p=+$('#np_price').value.replace(/\D/g,''); if(!n) return $('#np_name').focus(); if(!p){ toast('단가를 입력해 주세요.'); return $('#np_price').focus() }
+      db.products.push({id:uid(),cat:'기타',name:n,price:p}); save(); render(); break; }
+    case 'prodDel': if(confirm(`'${db.products[b.dataset.i].name}'을(를) 목록에서 뺄까요? 이미 접수된 주문에는 영향이 없습니다.`)){ db.products.splice(+b.dataset.i,1); save(); render() } break;
+    case 'staffAdd': { const n=$('#ns_name').value.trim(); if(!n) return $('#ns_name').focus(); db.staff.push({id:uid(),name:n,roles:[]}); save(); render(); break; }
+    case 'staffDel': { const s=db.staff[b.dataset.i]; if(s.id===me().id) return toast('지금 사용 중인 계정은 지울 수 없습니다.'); if(confirm(`'${s.name}' 계정을 지울까요?`)){ db.staff.splice(+b.dataset.i,1); save(); render() } break; }
+    case 'memoAdd': { const k=b.dataset.key, inp=$(`[data-add="${k}"]`), v=inp.value.trim(); if(!v) return inp.focus(); if(db[k].includes(v)) return toast('이미 있는 문구입니다.'); db[k].push(v); save(); render(); break; }
+    case 'memoDel': db[b.dataset.key].splice(+b.dataset.i,1); save(); render(); break;
+    case 'sample': sample(); break;
+    case 'delPicked': if(confirm(`선택한 주문 ${ui.picked.size}건을 삭제할까요? 삭제하면 되살릴 수 없습니다.`)){ db.orders=db.orders.filter(o=>!ui.picked.has(o.id)); ui.picked.clear(); save(); render() } break;
+    case 'delAll': if(confirm(`전체 주문 ${db.orders.length}건을 모두 삭제할까요? 삭제하면 되살릴 수 없습니다.`)){ db.orders=[]; ui.picked.clear(); save(); render() } break;
+  }
+});
+document.addEventListener('input', e=>{
+  const t = e.target;
+  if(t.id==='prodQ'){ ui.pq=t.value; return renderProd() }
+  if(t.dataset.pq){ t.value=t.value.replace(/\D/g,'').slice(0,4); return }
+  if(t.dataset.f){
+    let v = t.type==='checkbox' ? t.checked : t.value;
+    const fm = t.dataset.fmt, next = c => t.closest('.dateparts').querySelector(c).focus();
+    if(fm==='phone') v = t.value = fmtPhone(v);
+    else if(fm==='time') v = t.value = fmtTime(v);
+    else if(fm==='num') v = t.value = v.replace(/\D/g,'').slice(0,4);
+    else if(fm==='y'){ v = t.value = v.replace(/\D/g,'').slice(0,4); if(v.length===4) next('.m') }
+    else if(fm==='m'){ v = t.value = v.replace(/\D/g,'').slice(0,2); if(v.length===2 || +v>1) next('.d') }
+    else if(fm==='d'){ v = t.value = v.replace(/\D/g,'').slice(0,2) }
+    setPath(ui.draft, t.dataset.f, v);
+    if('calc' in t.dataset) refreshCalc();
+  }
+  else if(t.dataset.tag){ const g=ui.draft.tags, i=g.indexOf(t.dataset.tag); t.checked ? (i<0&&g.push(t.dataset.tag)) : (i>=0&&g.splice(i,1)) }
+  else if(t.dataset.payamt || t.dataset.adjamt || t.id==='np_price' || t.dataset.k==='price' || 'gnum' in t.dataset){ const d=t.value.replace(/\D/g,''); t.value = d ? Number(d).toLocaleString('ko-KR') : '' }
+  else if(t.id==='pickQty') t.value = t.value.replace(/\D/g,'').slice(0,4);
+  else if(t.id==='a_zip') t.value = t.value.replace(/\D/g,'').slice(0,5);
+  else if(t.dataset.act==='q'){ ui.q=t.value; const pos=t.selectionStart; render(); const n=$('[data-act="q"]'); n.focus(); n.setSelectionRange(pos,pos) }
+});
+document.addEventListener('change', e=>{
+  const t = e.target, a = t.dataset.act;
+  if('re' in t.dataset) return render();
+  if(t.id==='prodSort'){ ui.psort=t.value; return renderProd() }
+  if(t.dataset.pq){ const pid=t.dataset.pq, box=t.closest('#prodCart')?'#prodCart':'#prodGrid'; setDraftQty(pid, t.value); if(!ui.draft.items.length) ui.pcart=false; return syncPick(`${box} [data-pq="${pid}"], ${box} [data-pid="${pid}"]`, pid) }
+  if(a==='subnote'){ const x=find(t.dataset.id), v=t.value.trim();
+    if(!can('produce')) return toast('생산 담당만 적을 수 있습니다.');
+    if(hasPhone(v)){ t.value=x.f.subNote||''; return toast('전화번호는 적지 않습니다.') }
+    if(v===(x.f.subNote||'')) return;
+    x.f.subNote=v; logTo(x.o, v?`${x.f.no}: 부위 변경 기록 (${v})`:`${x.f.no}: 부위 변경 기록 지움`); save(); return toast(v?`${x.f.no} 부위 변경을 기록했습니다. 포장·취합 화면에 보입니다.`:'부위 변경 기록을 지웠습니다.') }
+  if(t.dataset.season){ if(!isAdmin()) return; const k=t.dataset.season, s=db.season, v=t.value.trim();
+    const from=k==='from'?v:s.from, to=k==='to'?v:s.to;
+    if(from && to && from>to){ toast('시작일이 마지막 날보다 늦습니다.'); return render() }
+    s[k]=v; save(); return render() }
+  if(t.dataset.gift){ if(!isAdmin()) return; const k=t.dataset.gift;
+    db.gift[k] = k==='on' ? t.checked : +t.value.replace(/\D/g,'')||0; save(); return render() }
+  if(t.id==='pickPid'){ const p=prodOf(t.value); $('#pickPrev').innerHTML = p ? `${pic(p.id)}<div><strong>${esc(p.name)} · ${priceHtml(p)}</strong>${esc(p.desc||'')}</div>` : ''; return }
+  if(t.id==='meSel'){ db.me=t.value; ui.draft=newDraft(); ui.picked.clear(); save(); render(); return }
+  if(a==='hold' && t.value){ const x=find(t.dataset.id); x.f.hold={reason:t.value,by:me().name,at:nowText()}; logTo(x.o,`${x.f.no}: 보류 (${t.value})`); save(); render(); toast(`${x.f.no} 보류. 관리자가 확인합니다.`) }
+  else if(a==='invoice'){ const x=find(t.dataset.id); x.f.invoice=t.value.trim(); save() }
+  else if(a==='credit'){ if(!isAdmin()) return; const o=db.orders.find(x=>x.id===t.dataset.id); o.creditOk=t.checked; logTo(o, t.checked?'외상 승인 표시':'외상 승인 해제'); save(); render() }
+  else if(a==='pick'){ t.checked ? ui.picked.add(t.dataset.id) : ui.picked.delete(t.dataset.id); render() }
+  else if(t.dataset.prod!==undefined){ const p=db.products[t.dataset.prod]; if(t.dataset.k==='name'){ if(t.value.trim()) p.name=t.value.trim() } else { const n=+t.value.replace(/\D/g,''); if(n) p.price=n } save(); render() }
+  else if(t.dataset.staff!==undefined){ const s=db.staff[t.dataset.staff];
+    if(t.dataset.role){ const r=t.dataset.role;
+      if(!t.checked && r==='admin' && db.staff.filter(x=>x.roles.includes('admin')).length===1){ toast('관리자가 한 명은 있어야 합니다.'); return render() }
+      t.checked ? s.roles.push(r) : s.roles.splice(s.roles.indexOf(r),1) }
+    else if(t.value.trim()) s.name=t.value.trim();
+    save(); render() }
+});
+document.addEventListener('submit', e=>{ if(e.target.id==='orderForm'){ e.preventDefault(); submitDraft() } });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(!$('#zoomModal').hidden) $('#zoomModal').hidden=true; else if(!$('#prodModal').hidden) $('#prodModal').hidden=true; else if(!$('#addrModal').hidden) closeAddr() }
+  if(e.key==='Enter' && !e.isComposing){
+    if(e.target.id==='pickQty'||e.target.id==='pickPid'){ e.preventDefault(); $('[data-act="addItem"]').click() }
+    else if(e.target.id==='a_detail'){ e.preventDefault(); confirmAddr() }
+    else if(e.target.closest('#orderForm') && e.target.tagName==='INPUT'){ e.preventDefault() }
+  }
+});
+render();
+</script>
+</body>
+</html>
